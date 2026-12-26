@@ -17,21 +17,23 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAppData } from '@/lib/data/DataContext';
 import { formatMinutes } from '@/lib/utils';
 
-const MONTHLY_TREND = [
-  { period: 'Minggu 1', tasksDone: 36, screenMinutes: 420 },
-  { period: 'Minggu 2', tasksDone: 42, screenMinutes: 365 },
-  { period: 'Minggu 3', tasksDone: 47, screenMinutes: 310 },
-  { period: 'Minggu 4', tasksDone: 51, screenMinutes: 278 },
-];
-
 export function ParentReportsPage() {
   const { state, childSummaries } = useAppData();
   const [range, setRange] = useState<'7d' | 'monthly'>('7d');
 
+  const thisWeekTasks = state.weeklyTrend.reduce((acc, w) => acc + w.tasksDone, 0);
+  const thisWeekScreen = state.weeklyTrend.reduce((acc, w) => acc + w.screenMinutes, 0);
+  const monthlyData = [
+    { label: 'Minggu 1', tasksDone: 0, screenMinutes: 0 },
+    { label: 'Minggu 2', tasksDone: 0, screenMinutes: 0 },
+    { label: 'Minggu 3', tasksDone: 0, screenMinutes: 0 },
+    { label: 'Minggu Ini', tasksDone: thisWeekTasks, screenMinutes: thisWeekScreen },
+  ];
+
   const chartData =
     range === '7d'
       ? state.weeklyTrend.map((w) => ({ label: w.day, tasksDone: w.tasksDone, screenMinutes: w.screenMinutes }))
-      : MONTHLY_TREND.map((m) => ({ label: m.period, tasksDone: m.tasksDone, screenMinutes: m.screenMinutes }));
+      : monthlyData;
 
   return (
     <ParentShell

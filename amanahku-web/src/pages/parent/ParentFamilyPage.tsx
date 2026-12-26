@@ -55,9 +55,11 @@ export function ParentFamilyPage() {
     resetRankTiers,
     resetSimulationZero,
     updateScreenQuota,
+    updateFamilyName,
   } = useAppData();
 
   const [quotaInput, setQuotaInput] = useState<number>(state.screenQuotaMinutes ?? 60);
+  const [familyNameInput, setFamilyNameInput] = useState<string>(state.family.name);
   const [targetId, setTargetId] = useState(children[0]?.id ?? '');
   const [amount, setAmount] = useState(10);
   const [note, setNote] = useState('');
@@ -282,13 +284,32 @@ export function ParentFamilyPage() {
           </div>
         </div>
 
-        <div className="bento-card p-5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-              <KeyRound className="h-4 w-4 text-sky-600" />
-              Kode Pairing Perangkat Anak
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">Masukkan kode ini sekali saat memasangkan HP/tablet bersama.</p>
-            <div className="mt-3 flex items-center gap-2">
+        <div className="bento-card space-y-4 p-5">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                <KeyRound className="h-4 w-4 text-sky-600" />
+                Nama Keluarga &amp; Kode Pairing
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">Ubah nama keluarga dan bagikan kode ini saat memasangkan HP anak.</p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateFamilyName(familyNameInput);
+              }}
+              className="flex gap-2"
+            >
+              <Input
+                value={familyNameInput}
+                onChange={(e) => setFamilyNameInput(e.target.value)}
+                placeholder="Nama Keluarga"
+                required
+              />
+              <Button type="submit" size="sm" variant="emerald">
+                Simpan
+              </Button>
+            </form>
+            <div className="flex items-center gap-2">
               <div className="flex-1 rounded-xl border border-dashed border-sky-300 bg-sky-50 px-4 py-3 text-center text-xl font-bold tracking-widest text-sky-900 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-200">
                 {state.family.pairingCode}
               </div>

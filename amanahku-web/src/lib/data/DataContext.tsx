@@ -114,6 +114,7 @@ export interface DataContextValue {
     memberId: string,
     updates: { name: string; email?: string; password?: string; pin?: string; avatarUrl?: string | null },
   ) => void;
+  updateFamilyName: (name: string) => void;
   addMember: (role: Role, name: string, secret: string) => void;
   deleteMember: (memberId: string) => void;
   updatePrayerReminder: (settings: PrayerReminderSettings) => void;
@@ -307,9 +308,21 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
 
       const lastQ = state.quranLogs.find((q) => q.memberId === member.id);
 
-      const todayBlocks = state.plannerBlocks.filter((b) => b.memberId === member.id && b.date === today);
-      const plannerTodayReady =
-        todayBlocks.length >= 3 && todayBlocks.every((b) => b.status !== 'direncanakan');
+      // Hitung streak sholat nyata berdasarkan jumlah hari unik dengan >= 1 sholat tercatat
+      const prayerDates = new Set(
+        state.prayerLogs
+          .filter((p) => p.memberId === member.id && p.status !== 'belum')
+          .map((p) => p.date),
+      );
+      const prayerStreak = prayerDates.size;
+
+      // Hitung streak planner nyata berdasarkan jumlah hari unik dengan >= 1 blok selesai/sebagian
+      const plannerDates = new Set(
+        state.plannerBlocks
+          .filter((b) => b.memberId === member.id && (b.status === 'selesai' || b.status === 'sebagian'))
+          .map((b) => b.date),
+      );
+      const plannerStreak = plannerDates.size;
 
       const rank = calculateChildRank({
         balance,
@@ -326,8 +339,8 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
       return {
         member,
         balance,
-        prayerStreak: (member.id === 'm-nadia' ? 11 : 6) + (prayerDoneToday === 5 ? 1 : 0),
-        plannerStreak: (member.id === 'm-nadia' ? 4 : 2) + (plannerTodayReady ? 1 : 0),
+        prayerStreak,
+        plannerStreak,
         prayerDoneToday,
         prayerStatuses: prayerMap,
         tasksDoneToday,
@@ -354,8 +367,36 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     state.rankTiers,
   ]);
 
+  const computedWeeklyTrend = useMemo(() => {
+    const dayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const result = [];
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const tasksDone = state.taskInstances.filter((t) => t.date === iso && t.status === 'approved').length;
+      const screenMinutes = state.screenSessions
+        .filter((s) => s.date === iso)
+        .reduce((acc, s) => acc + s.minutes, 0);
+      result.push({
+        day: dayLabels[d.getDay()],
+        tasksDone,
+        screenMinutes,
+      });
+    }
+    return result;
+  }, [state.taskInstances, state.screenSessions]);
+
+  const effectiveState = useMemo(
+    () => ({
+      ...state,
+      weeklyTrend: computedWeeklyTrend,
+    }),
+    [state, computedWeeklyTrend],
+  );
+
   const value: DataContextValue = {
-    state,
+    state: effectiveState,
     currentUser,
     children: childMembers,
     childSummaries,
@@ -1097,6 +1138,22 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
         ],
       }));
       toast.success('Koreksi poin dicatat ke ledger.');
+    },
+
+    updateFamilyName: (name) => {
+      const clean = name.trim();
+      if (!clean) {
+        toast.error('Nama keluarga tidak boleh kosong.');
+        return;
+      }
+      setState((s) => ({
+        ...s,
+        family: {
+          ...s.family,
+          name: clean,
+        },
+      }));
+      toast.success(`Nama keluarga diperbarui menjadi "${clean}".`);
     },
 
     updateMember: (memberId, updates) => {

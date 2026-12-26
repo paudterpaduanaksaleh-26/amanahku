@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { useAppData } from '@/lib/data/DataContext';
 import type { PrayerName, PrayerStatus } from '@/lib/data/types';
 import { fetchSurahList, OFFLINE_SURAH_LIST, type SurahMeta } from '@/lib/quran/api';
+import { todayIsoDate } from '@/lib/utils';
 
 const PRAYERS: Array<{ key: PrayerName; label: string }> = [
   { key: 'subuh', label: 'Subuh' },
@@ -23,7 +24,8 @@ export function ChildIbadahPage() {
   const me = currentUser ?? state.members.find((m) => m.role === 'child')!;
   const summary = childSummaries.find((c) => c.member.id === me.id);
 
-  const myLogs = state.prayerLogs.filter((l) => l.memberId === me.id);
+  const today = todayIsoDate();
+  const myLogs = state.prayerLogs.filter((l) => l.memberId === me.id && l.date === today);
   const myQuranLogs = state.quranLogs.filter((q) => q.memberId === me.id);
 
   const [ngajiMode, setNgajiMode] = useState<'iqra' | 'quran'>('iqra');

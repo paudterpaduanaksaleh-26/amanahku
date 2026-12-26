@@ -5,10 +5,16 @@ import { useAppData } from '@/lib/data/DataContext';
 const IDLE_MS = 15 * 60 * 1000; // 15 menit (PRD §6)
 
 export function useChildIdleLogout() {
-  const { currentUser, logout } = useAppData();
+  const { state, currentUser, logout } = useAppData();
 
   useEffect(() => {
     if (!currentUser || currentUser.role !== 'child') return;
+
+    // Jeda idle logout jika timer waktu layar anak sedang berjalan agar layar blokir tetap bekerja
+    const hasActiveScreenTimer = state.screenSessions.some(
+      (s) => s.memberId === currentUser.id && !s.endedAt,
+    );
+    if (hasActiveScreenTimer) return;
 
     let timerId = window.setTimeout(() => {
       logout();
@@ -30,5 +36,5 @@ export function useChildIdleLogout() {
       window.clearTimeout(timerId);
       events.forEach((ev) => window.removeEventListener(ev, reset));
     };
-  }, [currentUser, logout]);
+  }, [currentUser, logout, state.screenSessions]);
 }
