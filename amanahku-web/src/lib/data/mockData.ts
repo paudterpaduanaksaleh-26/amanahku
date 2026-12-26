@@ -303,6 +303,8 @@ export function createInitialMockState(): AppState {
       { id: 'q-1', memberId: 'm-nadia', memberName: 'Nadia', date: today, mode: 'quran', volumeOrSurah: 'Al-Mulk', startPos: 1, endPos: 12, signedBy: 'Bunda' },
       { id: 'q-2', memberId: 'm-rafi', memberName: 'Rafi', date: today, mode: 'iqra', volumeOrSurah: 'Jilid 4', startPos: 14, endPos: 16 },
     ],
+    screenQuotaMinutes: 60,
+    screenTimeRequests: [],
     screenSessions: [
       { id: 'ss-1', memberId: 'm-nadia', memberName: 'Nadia', date: today, startedAt: '14:00', endedAt: '14:35', needsReview: false, minutes: 35 },
       { id: 'ss-2', memberId: 'm-rafi', memberName: 'Rafi', date: 'Kemarin', startedAt: '22:10', endedAt: '23:59', needsReview: true, minutes: 109 },

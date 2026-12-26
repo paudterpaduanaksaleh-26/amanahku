@@ -186,9 +186,21 @@ export interface ScreenSession {
   memberName: string;
   date: string;
   startedAt: string;
+  startedAtMs?: number;
   endedAt?: string;
   needsReview: boolean;
   minutes: number;
+}
+
+export interface ScreenTimeRequest {
+  id: string;
+  memberId: string;
+  memberName: string;
+  date: string;
+  requestedMinutes: number;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
 }
 
 export interface Agreement {
@@ -246,6 +258,8 @@ export interface AppState {
   rankTiers: RankTierConfig[];
   prayerLogs: PrayerLog[];
   quranLogs: QuranLog[];
+  screenQuotaMinutes: number;
+  screenTimeRequests: ScreenTimeRequest[];
   screenSessions: ScreenSession[];
   agreement: Agreement;
   weeklyTrend: WeeklyTrendPoint[];

@@ -3,7 +3,9 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Clock,
   ListChecks,
+  Lock,
   MoonStar,
   Play,
   Plus,
@@ -12,10 +14,11 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChildShell } from '@/components/layout/ChildShell';
 import { RankBreakdownGrid, RankEmblem } from '@/components/rank/RankBadge';
+import { formatCountdown } from '@/components/screen/ScreenLockOverlay';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -34,6 +37,7 @@ export function ChildTodayPage() {
     submitManualChildTask,
     startScreenTimer,
     stopScreenTimer,
+    requestExtraScreenTime,
   } = useAppData();
 
   const me = currentUser ?? state.members.find((m) => m.role === 'child')!;
@@ -45,6 +49,25 @@ export function ChildTodayPage() {
   const [manualTitle, setManualTitle] = useState('');
   const [manualPoints, setManualPoints] = useState(10);
   const [showBreakdown, setShowBreakdown] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [extraOpen, setExtraOpen] = useState(false);
+  const [extraMinutes, setExtraMinutes] = useState(15);
+  const [extraReason, setExtraReason] = useState('');
+
+  useEffect(() => {
+    if (!activeSession) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [activeSession]);
+
+  const quotaMinutes = summary?.screenQuotaMinutes ?? state.screenQuotaMinutes ?? 60;
+  const completedUsedMinutes = summary?.screenUsedMinutes ?? 0;
+  const activeElapsedSeconds = activeSession?.startedAtMs
+    ? Math.max(0, Math.floor((nowMs - activeSession.startedAtMs) / 1000))
+    : 0;
+  const remainingSeconds = Math.max(0, quotaMinutes * 60 - (completedUsedMinutes * 60 + activeElapsedSeconds));
+  const isQuotaExhausted = remainingSeconds <= 0;
 
   const done = myTasks.filter((t) => t.status === 'approved').length;
   const pct = myTasks.length > 0 ? Math.round((done / myTasks.length) * 100) : 0;
@@ -209,28 +232,54 @@ export function ChildTodayPage() {
         )}
 
         {/* Screen Timer Card */}
-        <div className="bento-card p-4">
-          <div className="mb-3 flex items-center justify-between">
+        <div className="bento-card space-y-3 p-4">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Timer Waktu Layar</h2>
               <p className="text-xs text-slate-500">
-                Terpakai hari ini: {formatMinutes(summary?.screenUsedMinutes ?? 0)} (Mode Baseline)
+                Terpakai: {formatMinutes(completedUsedMinutes)} / Batas: {formatMinutes(quotaMinutes)}
               </p>
             </div>
-            <Badge variant={activeSession ? 'amber' : 'slate'}>
-              {activeSession ? `Aktif sejak ${activeSession.startedAt}` : 'Berhenti'}
-            </Badge>
+            <div className="flex items-center gap-1.5">
+              {activeSession && (
+                <Badge variant={remainingSeconds <= 300 ? 'rose' : 'emerald'}>
+                  <Clock className="h-3 w-3" />
+                  {formatCountdown(remainingSeconds)}
+                </Badge>
+              )}
+              <Badge variant={activeSession ? 'amber' : isQuotaExhausted ? 'rose' : 'slate'}>
+                {activeSession ? `Aktif ${activeSession.startedAt}` : isQuotaExhausted ? 'Kuota Habis' : 'Berhenti'}
+              </Badge>
+            </div>
           </div>
+
           {activeSession ? (
             <Button variant="destructive" size="lg" className="w-full" onClick={() => stopScreenTimer(me.id)}>
               <Square className="h-4 w-4" />
               Selesai Main
             </Button>
+          ) : isQuotaExhausted ? (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                <Lock className="h-4 w-4 shrink-0" />
+                <span>Waktu layar hari ini sudah habis ({quotaMinutes} menit).</span>
+              </div>
+              <Button size="lg" variant="outline" className="w-full" onClick={() => setExtraOpen(true)}>
+                <Plus className="h-4 w-4" />
+                Request Tambah Waktu ke Ortu
+              </Button>
+            </div>
           ) : (
-            <Button size="lg" className="w-full" onClick={() => startScreenTimer(me.id)}>
-              <Play className="h-4 w-4" />
-              Mulai Main
-            </Button>
+            <div className="flex gap-2">
+              <Button size="lg" className="flex-1" onClick={() => startScreenTimer(me.id)}>
+                <Play className="h-4 w-4" />
+                Mulai Main
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => setExtraOpen(true)} title="Minta tambahan waktu ke orangtua">
+                <Plus className="h-4 w-4" />
+                Tambah
+              </Button>
+            </div>
           )}
         </div>
 
@@ -332,6 +381,58 @@ export function ChildTodayPage() {
               <Button type="submit" variant="emerald">
                 <Send className="h-3.5 w-3.5" />
                 Kirim ke Ortu
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Request Tambah Waktu Layar */}
+      <Dialog open={extraOpen} onOpenChange={setExtraOpen}>
+        <DialogContent>
+          <DialogTitle>Request Tambah Waktu Layar</DialogTitle>
+          <DialogDescription>
+            Ajukan tambahan waktu layar hari ini kepada Orangtua.
+          </DialogDescription>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              requestExtraScreenTime(me.id, extraMinutes, extraReason);
+              setExtraReason('');
+              setExtraOpen(false);
+            }}
+            className="mt-4 space-y-3"
+          >
+            <div className="flex gap-1.5">
+              {[15, 30, 45].map((min) => (
+                <button
+                  key={min}
+                  type="button"
+                  onClick={() => setExtraMinutes(min)}
+                  className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${
+                    extraMinutes === min
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  +{min} menit
+                </button>
+              ))}
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Alasan</label>
+              <Input
+                placeholder="Contoh: Mau menonton video belajar 15 menit"
+                value={extraReason}
+                onChange={(e) => setExtraReason(e.target.value)}
+                required
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setExtraOpen(false)}>Batal</Button>
+              <Button type="submit" variant="emerald">
+                <Send className="h-3.5 w-3.5" />
+                Kirim Request
               </Button>
             </div>
           </form>

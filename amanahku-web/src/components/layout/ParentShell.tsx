@@ -82,7 +82,8 @@ export function ParentShell({
     state.redemptions.filter((r) => r.status === 'pending').length +
     state.rewardProposals.filter((p) => p.status === 'pending').length +
     state.journals.filter((j) => j.status === 'submitted').length +
-    state.screenSessions.filter((s) => s.needsReview).length;
+    state.screenSessions.filter((s) => s.needsReview).length +
+    (state.screenTimeRequests ?? []).filter((r) => r.status === 'pending').length;
 
   const handleLogout = () => {
     logout();

@@ -1,4 +1,4 @@
-import { Camera, Copy, Eye, EyeOff, KeyRound, Pencil, Plus, RotateCcw, Shield, SlidersHorizontal, Trash2, UserPlus } from 'lucide-react';
+import { Camera, Clock, Copy, Eye, EyeOff, KeyRound, Pencil, Plus, RotateCcw, Shield, SlidersHorizontal, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ParentShell } from '@/components/layout/ParentShell';
@@ -54,7 +54,10 @@ export function ParentFamilyPage() {
     updateRankTiers,
     resetRankTiers,
     resetSimulationZero,
+    updateScreenQuota,
   } = useAppData();
+
+  const [quotaInput, setQuotaInput] = useState<number>(state.screenQuotaMinutes ?? 60);
   const [targetId, setTargetId] = useState(children[0]?.id ?? '');
   const [amount, setAmount] = useState(10);
   const [note, setNote] = useState('');
@@ -181,7 +184,58 @@ export function ParentFamilyPage() {
     <ParentShell title="Keluarga & Koreksi Poin" subtitle="Kelola nama, foto profil, PIN anak, kode pairing, dan ledger poin">
       <div className="space-y-5">
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Status Poin & Rank Anak */}
+          {/* Setelan Batas Waktu Layar Harian */}
+        <div className="bento-card p-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                <Clock className="h-4 w-4 text-emerald-600" />
+                Setelan Batas Waktu Layar Harian
+              </h2>
+              <p className="text-xs text-slate-500">
+                Default maksimal 60 menit (1 jam). Saat waktu habis, layar anak otomatis terblokir &amp; keluar paksa dikenai penalti XP/poin.
+              </p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateScreenQuota(quotaInput);
+              }}
+              className="flex flex-wrap items-center gap-2"
+            >
+              {[30, 60, 90, 120].map((min) => (
+                <button
+                  key={min}
+                  type="button"
+                  onClick={() => {
+                    setQuotaInput(min);
+                    updateScreenQuota(min);
+                  }}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    (state.screenQuotaMinutes ?? 60) === min
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {min === 60 ? '60m (1 Jam)' : `${min}m`}
+                </button>
+              ))}
+              <Input
+                type="number"
+                min={5}
+                max={360}
+                value={quotaInput}
+                onChange={(e) => setQuotaInput(Number(e.target.value))}
+                className="h-9 w-24 text-xs"
+              />
+              <Button type="submit" size="sm" variant="emerald">
+                Simpan
+              </Button>
+            </form>
+          </div>
+        </div>
+
+        {/* Status Poin & Rank Anak */}
         <div className="bento-card p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -267,6 +321,57 @@ export function ParentFamilyPage() {
               Simpan Koreksi
             </Button>
           </form>
+        </div>
+
+        {/* Setelan Batas Waktu Layar Harian */}
+        <div className="bento-card p-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                <Clock className="h-4 w-4 text-emerald-600" />
+                Setelan Batas Waktu Layar Harian
+              </h2>
+              <p className="text-xs text-slate-500">
+                Default maksimal 60 menit (1 jam). Saat waktu habis, layar anak otomatis terblokir &amp; keluar paksa dikenai penalti XP/poin.
+              </p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateScreenQuota(quotaInput);
+              }}
+              className="flex flex-wrap items-center gap-2"
+            >
+              {[30, 60, 90, 120].map((min) => (
+                <button
+                  key={min}
+                  type="button"
+                  onClick={() => {
+                    setQuotaInput(min);
+                    updateScreenQuota(min);
+                  }}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    (state.screenQuotaMinutes ?? 60) === min
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {min === 60 ? '60m (1 Jam)' : `${min}m`}
+                </button>
+              ))}
+              <Input
+                type="number"
+                min={5}
+                max={360}
+                value={quotaInput}
+                onChange={(e) => setQuotaInput(Number(e.target.value))}
+                className="h-9 w-24 text-xs"
+              />
+              <Button type="submit" size="sm" variant="emerald">
+                Simpan
+              </Button>
+            </form>
+          </div>
         </div>
 
         {/* Status Poin & Rank Anak */}

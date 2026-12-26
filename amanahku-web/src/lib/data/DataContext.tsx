@@ -50,6 +50,8 @@ function loadState(): AppState {
         journals: parsed.journals ?? fallback.journals,
         prayerReminder: parsed.prayerReminder ?? fallback.prayerReminder,
         rankTiers: parsed.rankTiers ?? fallback.rankTiers,
+        screenQuotaMinutes: parsed.screenQuotaMinutes ?? 60,
+        screenTimeRequests: parsed.screenTimeRequests ?? [],
       };
     }
   } catch {
@@ -95,6 +97,10 @@ export interface DataContextValue {
   reviewScreenSession: (sessionId: string, action: 'accept' | 'delete') => void;
   startScreenTimer: (memberId: string) => void;
   stopScreenTimer: (memberId: string) => void;
+  updateScreenQuota: (minutes: number) => void;
+  requestExtraScreenTime: (memberId: string, minutes: number, reason: string) => void;
+  decideScreenTimeRequest: (requestId: string, decision: 'approved' | 'rejected') => void;
+  penalizeScreenCheat: (memberId: string, reason: string) => void;
   setPrayerStatus: (memberId: string, prayer: PrayerName, status: PrayerStatus, congregation?: boolean) => void;
   signQuranLog: (quranId: string) => void;
   addPlannerBlock: (block: Omit<PlannerBlock, 'id' | 'status' | 'actualValue'>) => boolean;
@@ -294,6 +300,11 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
         .filter((s) => s.memberId === member.id && s.date === today)
         .reduce((acc, cur) => acc + cur.minutes, 0);
 
+      const extraApprovedMinutes = (state.screenTimeRequests ?? [])
+        .filter((r) => r.memberId === member.id && r.date === today && r.status === 'approved')
+        .reduce((acc, cur) => acc + cur.requestedMinutes, 0);
+      const screenQuotaMinutes = (state.screenQuotaMinutes ?? 60) + extraApprovedMinutes;
+
       const lastQ = state.quranLogs.find((q) => q.memberId === member.id);
 
       const todayBlocks = state.plannerBlocks.filter((b) => b.memberId === member.id && b.date === today);
@@ -322,7 +333,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
         tasksDoneToday,
         tasksTotalToday: myTasks.length,
         screenUsedMinutes,
-        screenQuotaMinutes: 60,
+        screenQuotaMinutes,
         lastQuran: lastQ ? `${lastQ.volumeOrSurah} (${lastQ.startPos}–${lastQ.endPos})` : 'Belum tercatat',
         rank,
       };
@@ -333,6 +344,8 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     state.prayerLogs,
     state.taskInstances,
     state.screenSessions,
+    state.screenQuotaMinutes,
+    state.screenTimeRequests,
     state.quranLogs,
     state.plannerBlocks,
     state.habits,
@@ -427,6 +440,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
           plannerBlocks: [],
           prayerLogs: [],
           quranLogs: [],
+          screenTimeRequests: [],
           screenSessions: [],
         };
       });
@@ -838,15 +852,17 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     startScreenTimer: (memberId) => {
       const m = state.members.find((x) => x.id === memberId);
       if (!m) return;
+      const nowMs = Date.now();
       setState((s) => ({
         ...s,
         screenSessions: [
           {
-            id: `ss-${Date.now()}`,
+            id: `ss-${nowMs}`,
             memberId,
             memberName: m.name,
             date: todayIsoDate(),
-            startedAt: new Date().toTimeString().slice(0, 5),
+            startedAt: new Date(nowMs).toTimeString().slice(0, 5),
+            startedAtMs: nowMs,
             needsReview: false,
             minutes: 0,
           },
@@ -857,15 +873,114 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     },
 
     stopScreenTimer: (memberId) => {
+      const nowMs = Date.now();
       setState((s) => ({
         ...s,
-        screenSessions: s.screenSessions.map((ss) =>
-          ss.memberId === memberId && !ss.endedAt
-            ? { ...ss, endedAt: new Date().toTimeString().slice(0, 5), minutes: Math.max(1, ss.minutes + 15) }
-            : ss,
-        ),
+        screenSessions: s.screenSessions.map((ss) => {
+          if (ss.memberId !== memberId || ss.endedAt) return ss;
+          const elapsedMin = ss.startedAtMs
+            ? Math.max(1, Math.round((nowMs - ss.startedAtMs) / 60000))
+            : Math.max(1, ss.minutes + 15);
+          return {
+            ...ss,
+            endedAt: new Date(nowMs).toTimeString().slice(0, 5),
+            minutes: elapsedMin,
+          };
+        }),
       }));
       toast.success('Timer waktu layar dihentikan.');
+    },
+
+    updateScreenQuota: (minutes) => {
+      const clean = Math.max(5, Math.min(360, Math.round(Number(minutes) || 60)));
+      setState((s) => ({
+        ...s,
+        screenQuotaMinutes: clean,
+      }));
+      toast.success(`Batas waktu layar harian diatur ke ${clean} menit.`);
+    },
+
+    requestExtraScreenTime: (memberId, minutes, reason) => {
+      const m = state.members.find((x) => x.id === memberId);
+      if (!m) return;
+      const reqMin = Math.max(5, Math.min(120, Math.round(Number(minutes) || 15)));
+      const cleanReason = reason.trim() || 'Minta tambahan waktu layar';
+      setState((s) => ({
+        ...s,
+        screenTimeRequests: [
+          {
+            id: `str-${Date.now()}`,
+            memberId,
+            memberName: m.name,
+            date: todayIsoDate(),
+            requestedMinutes: reqMin,
+            reason: cleanReason,
+            status: 'pending',
+            createdAt: new Date().toTimeString().slice(0, 5),
+          },
+          ...(s.screenTimeRequests ?? []),
+        ],
+      }));
+      toast.success(`Request tambah ${reqMin} menit dikirim ke orangtua.`);
+    },
+
+    decideScreenTimeRequest: (requestId, decision) => {
+      setState((s) => ({
+        ...s,
+        screenTimeRequests: (s.screenTimeRequests ?? []).map((r) =>
+          r.id === requestId ? { ...r, status: decision } : r,
+        ),
+      }));
+      toast.success(decision === 'approved' ? 'Tambahan waktu layar disetujui.' : 'Request tambahan waktu ditolak.');
+    },
+
+    penalizeScreenCheat: (memberId, reason) => {
+      const m = state.members.find((x) => x.id === memberId);
+      if (!m) return;
+      const xp = 15;
+      const pts = 10;
+      const id = `v-cheat-${Date.now()}`;
+      setState((s) => {
+        const currentBalance = s.ledger
+          .filter((l) => l.memberId === memberId)
+          .reduce((acc, cur) => acc + cur.amount, 0);
+        const actualPtsCut = Math.min(currentBalance, pts);
+        const nextLedger =
+          actualPtsCut > 0
+            ? [
+                {
+                  id: `l-${Date.now()}`,
+                  memberId,
+                  amount: -actualPtsCut,
+                  source: 'violation' as const,
+                  refId: id,
+                  note: `Pelanggaran Layar: ${reason}`,
+                  createdAt: todayIsoDate(),
+                },
+                ...s.ledger,
+              ]
+            : s.ledger;
+
+        return {
+          ...s,
+          violations: [
+            {
+              id,
+              memberId,
+              memberName: m.name,
+              title: reason,
+              xpPenalty: xp,
+              pointsPenalty: actualPtsCut,
+              note: 'Deteksi otomatis keluar paksa / cheating saat Timer Layar',
+              recordedBy: 'Sistem AmanahKu',
+              date: todayIsoDate(),
+            },
+            ...s.violations,
+          ],
+          ledger: nextLedger,
+        };
+      });
+      toast.error(`Terdeteksi keluar paksa! -${xp} XP & -${pts} poin untuk ${m.name}.`);
     },
 
     setPrayerStatus: (memberId, prayer, status, congregation = false) => {

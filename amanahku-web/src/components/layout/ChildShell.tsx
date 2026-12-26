@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { NotificationPermissionBanner } from '@/components/layout/NotificationPermissionBanner';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { ScreenLockOverlay } from '@/components/screen/ScreenLockOverlay';
 import { MemberAvatar } from '@/components/ui/member-avatar';
 import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useAppData } from '@/lib/data/DataContext';
@@ -64,6 +65,7 @@ export function ChildShell({ title, children }: { title: string; children: React
         <NotificationPermissionBanner />
         {children}
       </main>
+      <ScreenLockOverlay />
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto grid max-w-3xl grid-cols-5 items-end gap-1 px-1.5 pb-1.5 pt-1">

@@ -51,6 +51,7 @@ export function ParentDashboard() {
     fulfillRedemption,
     decideRewardProposal,
     reviewScreenSession,
+    decideScreenTimeRequest,
   } = useAppData();
 
   const [selectedChildId, setSelectedChildId] = useState<string>(childSummaries[0]?.member.id ?? '');
@@ -63,6 +64,7 @@ export function ParentDashboard() {
   const pendingProposals = state.rewardProposals.filter((p) => p.status === 'pending');
   const pendingJournals = state.journals.filter((j) => j.status === 'submitted');
   const reviewSessions = state.screenSessions.filter((s) => s.needsReview);
+  const pendingScreenRequests = (state.screenTimeRequests ?? []).filter((r) => r.status === 'pending');
 
   const activeChildHabits = activeChild
     ? state.habits.filter((h) => h.memberId === activeChild.member.id)
@@ -344,7 +346,7 @@ export function ParentDashboard() {
                 <TabsTrigger value="tasks">Task ({pendingTasks.length})</TabsTrigger>
                 <TabsTrigger value="rewards">Hadiah ({pendingRedemptions.length + pendingProposals.length})</TabsTrigger>
                 <TabsTrigger value="journals">Jurnal ({pendingJournals.length})</TabsTrigger>
-                <TabsTrigger value="screen">Sesi Layar ({reviewSessions.length})</TabsTrigger>
+                <TabsTrigger value="screen">Sesi Layar ({reviewSessions.length + pendingScreenRequests.length})</TabsTrigger>
               </TabsList>
 
               <TabsContent value="tasks" className="space-y-2.5">
@@ -456,9 +458,29 @@ export function ParentDashboard() {
               </TabsContent>
 
               <TabsContent value="screen" className="space-y-2.5">
-                {reviewSessions.length === 0 ? (
+                {pendingScreenRequests.map((req) => (
+                  <div key={req.id} className="flex flex-col gap-3 rounded-xl border border-sky-200 bg-sky-50/40 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-sky-500/30 dark:bg-sky-500/5">
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        Request Tambah Waktu: {req.memberName} (+{req.requestedMinutes} menit)
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                        {req.createdAt} · &ldquo;{req.reason}&rdquo;
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="emerald" onClick={() => decideScreenTimeRequest(req.id, 'approved')}>
+                        ACC (+{req.requestedMinutes}m)
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => decideScreenTimeRequest(req.id, 'rejected')}>
+                        Tolak
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {reviewSessions.length === 0 && pendingScreenRequests.length === 0 ? (
                   <p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500 dark:bg-slate-800/40">
-                    Tidak ada sesi layar yang perlu ditinjau.
+                    Tidak ada sesi layar atau request tambah waktu yang perlu ditinjau.
                   </p>
                 ) : (
                   reviewSessions.map((ss) => (
