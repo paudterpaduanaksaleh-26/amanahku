@@ -1,9 +1,12 @@
 import {
   BookHeart,
   BookOpen,
+  CalendarClock,
   ChevronDown,
   ChevronUp,
   Clock,
+  FileSignature,
+  History,
   ListChecks,
   Lock,
   MoonStar,
@@ -160,9 +163,9 @@ export function ChildTodayPage() {
           </div>
         </section>
 
-        {/* Quick Services (4-icon pastel grid) */}
-        <section>
-          <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        {/* Quick Services (Pastel Grid di Bagian Atas) */}
+        <section className="space-y-2.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Layanan Cepat
           </p>
           <div className="grid grid-cols-4 gap-2.5">
@@ -176,7 +179,7 @@ export function ChildTodayPage() {
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">Habit</span>
             </Link>
             <Link
-              to="/child/prayers"
+              to="/child/ibadah"
               className="bento-card flex flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:border-sky-300"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
@@ -201,6 +204,47 @@ export function ChildTodayPage() {
                 <BookHeart className="h-5 w-5" />
               </span>
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">Jurnal</span>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <Link
+              to="/child/planner"
+              className="bento-card flex items-center gap-2.5 p-3 transition hover:border-indigo-300"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+                <CalendarClock className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">Planner Harian</p>
+                <p className="truncate text-[10px] text-slate-500">Jadwal &amp; target</p>
+              </div>
+            </Link>
+            <Link
+              to="/child/history"
+              className="bento-card flex items-center gap-2.5 p-3 transition hover:border-emerald-300"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                <History className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">Riwayat Poin</p>
+                <p className="truncate text-[10px] text-slate-500">{summary?.balance ?? 0} poin</p>
+              </div>
+            </Link>
+            <Link
+              to="/child/agreements"
+              className="bento-card flex items-center gap-2.5 p-3 transition hover:border-purple-300"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400">
+                <FileSignature className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">Kesepakatan</p>
+                <p className="truncate text-[10px] text-slate-500">
+                  {state.agreement.signedMemberIds.includes(me.id) ? 'Sudah tanda tangan' : 'Perlu paraf'}
+                </p>
+              </div>
             </Link>
           </div>
         </section>
@@ -332,19 +376,6 @@ export function ChildTodayPage() {
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Quick Links: Planner, Riwayat Poin & Kesepakatan */}
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <Link to="/child/planner" className="rounded-full border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-            Planner Harian
-          </Link>
-          <Link to="/child/history" className="rounded-full border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-            Riwayat Poin
-          </Link>
-          <Link to="/child/agreements" className="rounded-full border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-            Kesepakatan Keluarga
-          </Link>
         </div>
       </div>
 
