@@ -85,6 +85,11 @@ export interface DataContextValue {
   fulfillRedemption: (redemptionId: string) => void;
   redeemReward: (rewardId: string, memberId: string) => void;
   createReward: (title: string, costPoints: number, category: string) => void;
+  updateReward: (
+    rewardId: string,
+    updates: { title: string; costPoints: number; category: string; active: boolean },
+  ) => void;
+  deleteReward: (rewardId: string) => void;
   proposeReward: (memberId: string, title: string, category: string, note?: string) => void;
   decideRewardProposal: (proposalId: string, decision: 'approved' | 'rejected', costPoints?: number, reason?: string) => void;
   reviewScreenSession: (sessionId: string, action: 'accept' | 'delete') => void;
@@ -724,9 +729,44 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     createReward: (title, costPoints, category) => {
       setState((s) => ({
         ...s,
-        rewards: [{ id: `r-${Date.now()}`, title, costPoints, category, active: true }, ...s.rewards],
+        rewards: [
+          { id: `r-${Date.now()}`, title: title.trim(), costPoints: Math.max(1, Number(costPoints) || 50), category: category.trim() || 'Keluarga', active: true },
+          ...s.rewards,
+        ],
       }));
       toast.success(`Hadiah "${title}" ditambahkan.`);
+    },
+
+    updateReward: (rewardId, updates) => {
+      const cleanTitle = updates.title.trim();
+      if (!cleanTitle) {
+        toast.error('Nama hadiah tidak boleh kosong.');
+        return;
+      }
+      const nextCost = Math.max(1, Number(updates.costPoints) || 1);
+      setState((s) => ({
+        ...s,
+        rewards: s.rewards.map((r) =>
+          r.id === rewardId
+            ? {
+                ...r,
+                title: cleanTitle,
+                costPoints: nextCost,
+                category: updates.category.trim() || 'Keluarga',
+                active: updates.active,
+              }
+            : r,
+        ),
+      }));
+      toast.success(`Hadiah "${cleanTitle}" (${nextCost} poin) diperbarui.`);
+    },
+
+    deleteReward: (rewardId) => {
+      setState((s) => ({
+        ...s,
+        rewards: s.rewards.filter((r) => r.id !== rewardId),
+      }));
+      toast.success('Hadiah dihapus dari katalog.');
     },
 
     proposeReward: (memberId, title, category, note) => {
