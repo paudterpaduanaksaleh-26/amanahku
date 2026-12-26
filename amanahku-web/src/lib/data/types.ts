@@ -24,6 +24,7 @@ export interface Member {
   role: Role;
   name: string;
   email?: string;
+  password?: string;
   pin?: string;
   birthYear?: number;
   avatarColor: string;

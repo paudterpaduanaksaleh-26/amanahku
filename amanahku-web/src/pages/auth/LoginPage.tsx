@@ -16,8 +16,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { canPrompt, isInstalled, triggerInstall } = usePwaInstall();
 
-  const [email, setEmail] = useState('ayah@keluargahanan.id');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [selectedChildId, setSelectedChildId] = useState(children[0]?.id ?? '');
   const [pin, setPin] = useState('');
   const [editingKey, setEditingKey] = useState(false);
@@ -25,8 +25,11 @@ export function LoginPage() {
 
   const handleParentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    loginParent(email);
-    navigate('/parent');
+    if (loginParent(email, password)) {
+      navigate('/parent');
+    } else {
+      setPassword('');
+    }
   };
 
   const handleChildSubmit = (e: React.FormEvent) => {
@@ -88,11 +91,25 @@ export function LoginPage() {
               <form onSubmit={handleParentSubmit} className="space-y-3 pt-2">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Email Ortu / Wali</label>
-                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <Input
+                    type="email"
+                    placeholder="Contoh: ayah@keluargahanan.id"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
+                    required
+                  />
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Kata Sandi</label>
-                  <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <Input
+                    type="password"
+                    placeholder="Masukkan kata sandi"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
                 </div>
                 <Button type="submit" className="w-full" size="lg">
                   Masuk Dashboard Ortu

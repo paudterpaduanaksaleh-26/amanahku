@@ -67,7 +67,7 @@ export interface DataContextValue {
   cloudStatus: 'idle' | 'syncing' | 'synced' | 'error';
   familyKey: string;
   setFamilyKey: (key: string) => void;
-  loginParent: (email: string) => void;
+  loginParent: (email: string, password: string) => boolean;
   loginChild: (memberId: string, pin: string) => boolean;
   logout: () => void;
   resetMockData: () => void;
@@ -99,7 +99,10 @@ export interface DataContextValue {
   signAgreement: (memberId: string) => void;
   updateAgreementRules: (rules: string[]) => void;
   adjustPoints: (memberId: string, amount: number, note: string) => void;
-  updateMember: (memberId: string, updates: { name: string; email?: string; pin?: string; avatarUrl?: string | null }) => void;
+  updateMember: (
+    memberId: string,
+    updates: { name: string; email?: string; password?: string; pin?: string; avatarUrl?: string | null },
+  ) => void;
   addMember: (role: Role, name: string, secret: string) => void;
   deleteMember: (memberId: string) => void;
   updatePrayerReminder: (settings: PrayerReminderSettings) => void;
@@ -343,15 +346,22 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     familyKey,
     setFamilyKey,
 
-    loginParent: (email) => {
+    loginParent: (email, password) => {
       const found = state.members.find(
         (m) => (m.role === 'owner' || m.role === 'guardian') && m.email?.toLowerCase() === email.trim().toLowerCase(),
       );
-      const target = found ?? state.members.find((m) => m.role === 'owner');
-      if (target) {
-        setState((s) => ({ ...s, currentUserId: target.id }));
-        toast.success(`Selamat datang, ${target.name}`);
+      if (!found) {
+        toast.error('Email ortu / wali tidak ditemukan.');
+        return false;
       }
+      const expectedPassword = found.password ?? 'amanah123';
+      if (password !== expectedPassword) {
+        toast.error('Kata sandi salah. Cek kembali atau ubah di menu Keluarga.');
+        return false;
+      }
+      setState((s) => ({ ...s, currentUserId: found.id }));
+      toast.success(`Selamat datang, ${found.name}`);
+      return true;
     },
 
     loginChild: (memberId, pin) => {
@@ -948,6 +958,10 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
                 ...m,
                 name: cleanName,
                 email: m.role !== 'child' && updates.email !== undefined ? updates.email.trim() : m.email,
+                password:
+                  m.role !== 'child' && updates.password !== undefined && updates.password.trim()
+                    ? updates.password.trim()
+                    : m.password,
                 pin: m.role === 'child' && updates.pin && /^\d{6}$/.test(updates.pin) ? updates.pin : m.pin,
                 avatarUrl: updates.avatarUrl === null ? undefined : updates.avatarUrl !== undefined ? updates.avatarUrl : m.avatarUrl,
               }
@@ -979,6 +993,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
             role,
             name: cleanName,
             email: role !== 'child' ? secret.trim() : undefined,
+            password: role !== 'child' ? 'amanah123' : undefined,
             pin: role === 'child' ? secret.trim() : undefined,
             avatarColor: color,
             active: true,

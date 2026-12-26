@@ -1,4 +1,4 @@
-import { Camera, Copy, KeyRound, Pencil, Plus, RotateCcw, Shield, SlidersHorizontal, Trash2, UserPlus } from 'lucide-react';
+import { Camera, Copy, Eye, EyeOff, KeyRound, Pencil, Plus, RotateCcw, Shield, SlidersHorizontal, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ParentShell } from '@/components/layout/ParentShell';
@@ -67,6 +67,8 @@ export function ParentFamilyPage() {
   const [editing, setEditing] = useState<Member | null>(null);
   const [editName, setEditName] = useState('');
   const [editEmail, setEditEmail] = useState('');
+  const [editPassword, setEditPassword] = useState('');
+  const [showEditPassword, setShowEditPassword] = useState(false);
   const [editPin, setEditPin] = useState('');
   const [editAvatarUrl, setEditAvatarUrl] = useState<string | null | undefined>(undefined);
 
@@ -120,6 +122,8 @@ export function ParentFamilyPage() {
     setEditing(m);
     setEditName(m.name);
     setEditEmail(m.email ?? '');
+    setEditPassword(m.password ?? 'amanah123');
+    setShowEditPassword(false);
     setEditPin('');
     setEditAvatarUrl(m.avatarUrl);
   };
@@ -147,9 +151,14 @@ export function ParentFamilyPage() {
       toast.error('PIN anak harus tepat 6 digit angka.');
       return;
     }
+    if (editing.role !== 'child' && editPassword.trim().length < 4) {
+      toast.error('Kata sandi ortu minimal 4 karakter.');
+      return;
+    }
     updateMember(editing.id, {
       name: editName,
       email: editing.role !== 'child' ? editEmail : undefined,
+      password: editing.role !== 'child' ? editPassword : undefined,
       pin: editing.role === 'child' && editPin ? editPin : undefined,
       avatarUrl: editAvatarUrl,
     });
@@ -395,10 +404,34 @@ export function ParentFamilyPage() {
             </div>
 
             {editing && editing.role !== 'child' && (
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Email Login</label>
-                <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} required />
-              </div>
+              <>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Email Login</label>
+                  <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} required />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Kata Sandi Login (lihat atau ganti)
+                  </label>
+                  <div className="relative">
+                    <Input
+                      type={showEditPassword ? 'text' : 'password'}
+                      value={editPassword}
+                      onChange={(e) => setEditPassword(e.target.value)}
+                      className="pr-10"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEditPassword((v) => !v)}
+                      aria-label={showEditPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    >
+                      {showEditPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
 
             {editing && editing.role === 'child' && (
