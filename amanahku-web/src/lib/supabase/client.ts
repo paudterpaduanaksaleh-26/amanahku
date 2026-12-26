@@ -6,8 +6,12 @@ const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | unde
 export const isSupabaseEnvReady = Boolean(
   supabaseUrl &&
     supabaseAnonKey &&
+    supabaseUrl.startsWith('https://') &&
     !supabaseUrl.includes('YOUR_PROJECT_ID') &&
-    !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY'),
+    !supabaseUrl.includes('PROJECT_ID.supabase.co') &&
+    !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY') &&
+    !supabaseAnonKey.includes('ANON_KEY_SUPABASE_ANDA') &&
+    supabaseAnonKey.length > 20,
 );
 
 let cachedClient: SupabaseClient | null = null;
