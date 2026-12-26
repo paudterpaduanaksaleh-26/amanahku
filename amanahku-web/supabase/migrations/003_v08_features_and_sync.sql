@@ -123,9 +123,13 @@ CREATE TABLE IF NOT EXISTS public.family_states (
 ALTER TABLE public.family_states ENABLE ROW LEVEL SECURITY;
 
 -- Kebijakan akses berbasis family_key (untuk pairing device keluarga via anon key / authenticated)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.family_states TO anon, authenticated;
+
 DROP POLICY IF EXISTS family_states_rw ON public.family_states;
 CREATE POLICY family_states_rw ON public.family_states
-  FOR ALL USING (true)
+  FOR ALL TO anon, authenticated
+  USING (true)
   WITH CHECK (true);
 
 -- Aktifkan Supabase Realtime pada family_states
