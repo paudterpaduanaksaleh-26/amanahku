@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-brand: #0284c7;
+  --color-brand-soft: #e0f2fe;
+  --color-success: #059669;
+  --color-warm: #f59e0b;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.bento-card {
+  @apply rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900;
+}
+
+.touch-target {
+  @apply min-h-[44px] min-w-[44px];
+}
+
+.font-quran {
+  font-family: "Amiri Quran", "Scheherazade New", "Traditional Arabic", "Amiri", serif;
+  line-height: 2.2;
+}

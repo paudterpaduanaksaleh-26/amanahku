@@ -1,0 +1,17 @@
+backups/*.sql.gz
+.env
+.env.local
+.env.*.local
+!.env.example
+.vercel/
+amanahku/.env
+amanahku/node_modules/
+amanahku/vendor/
+amanahku-web/node_modules/
+amanahku-web/dist/
+amanahku-web/.env
+amanahku-web/.env.local
+amanahku-web/.env.*.local
+!amanahku-web/.env.example
+amanahku-web/.vercel/
+legacy/
