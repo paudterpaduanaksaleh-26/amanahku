@@ -8,7 +8,9 @@ export type RankTierId =
   | 'epic'
   | 'legend'
   | 'mythic'
-  | 'glory';
+  | 'honor'
+  | 'glory'
+  | 'immortal';
 
 export interface RankTierConfig {
   id: RankTierId;
@@ -18,6 +20,7 @@ export interface RankTierConfig {
 
 export interface RankTier extends RankTierConfig {
   maxXp: number | null;
+  iconUrl: string;
   gradient: string;
   ringColor: string;
   textColor: string;
@@ -30,6 +33,7 @@ export const RANK_TIERS: RankTier[] = [
     name: 'Warrior',
     minXp: 0,
     maxXp: 99,
+    iconUrl: '/icons/ranks/warrior.png',
     gradient: 'from-amber-700 via-orange-800 to-stone-800',
     ringColor: 'ring-amber-600/40',
     textColor: 'text-amber-800 dark:text-amber-300',
@@ -40,6 +44,7 @@ export const RANK_TIERS: RankTier[] = [
     name: 'Elite',
     minXp: 100,
     maxXp: 199,
+    iconUrl: '/icons/ranks/elite.png',
     gradient: 'from-slate-400 via-slate-500 to-slate-700',
     ringColor: 'ring-slate-400/50',
     textColor: 'text-slate-700 dark:text-slate-200',
@@ -50,6 +55,7 @@ export const RANK_TIERS: RankTier[] = [
     name: 'Master',
     minXp: 200,
     maxXp: 349,
+    iconUrl: '/icons/ranks/master.png',
     gradient: 'from-yellow-400 via-amber-500 to-orange-600',
     ringColor: 'ring-amber-400/60',
     textColor: 'text-amber-700 dark:text-amber-300',
@@ -57,53 +63,80 @@ export const RANK_TIERS: RankTier[] = [
   },
   {
     id: 'grandmaster',
-    name: 'Grandmaster',
+    name: 'Grand Master',
     minXp: 350,
     maxXp: 549,
-    gradient: 'from-emerald-400 via-teal-500 to-emerald-700',
-    ringColor: 'ring-emerald-400/60',
-    textColor: 'text-emerald-700 dark:text-emerald-300',
-    badgeBg: 'bg-emerald-100 dark:bg-emerald-500/20',
+    iconUrl: '/icons/ranks/grandmaster.png',
+    gradient: 'from-sky-400 via-cyan-500 to-blue-700',
+    ringColor: 'ring-sky-400/60',
+    textColor: 'text-sky-700 dark:text-sky-300',
+    badgeBg: 'bg-sky-100 dark:bg-sky-500/20',
   },
   {
     id: 'epic',
     name: 'Epic',
     minXp: 550,
     maxXp: 799,
-    gradient: 'from-cyan-400 via-sky-500 to-blue-700',
-    ringColor: 'ring-cyan-400/60',
-    textColor: 'text-sky-700 dark:text-cyan-300',
-    badgeBg: 'bg-cyan-100 dark:bg-cyan-500/20',
+    iconUrl: '/icons/ranks/epic.png',
+    gradient: 'from-emerald-400 via-teal-500 to-emerald-700',
+    ringColor: 'ring-emerald-400/60',
+    textColor: 'text-emerald-700 dark:text-emerald-300',
+    badgeBg: 'bg-emerald-100 dark:bg-emerald-500/20',
   },
   {
     id: 'legend',
     name: 'Legend',
     minXp: 800,
     maxXp: 1099,
-    gradient: 'from-violet-500 via-purple-600 to-indigo-700',
-    ringColor: 'ring-purple-400/60',
-    textColor: 'text-purple-700 dark:text-purple-300',
-    badgeBg: 'bg-purple-100 dark:bg-purple-500/20',
+    iconUrl: '/icons/ranks/legend.png',
+    gradient: 'from-amber-400 via-orange-500 to-rose-600',
+    ringColor: 'ring-amber-400/70',
+    textColor: 'text-amber-700 dark:text-amber-300',
+    badgeBg: 'bg-amber-100 dark:bg-amber-500/20',
   },
   {
     id: 'mythic',
     name: 'Mythic',
     minXp: 1100,
     maxXp: 1499,
-    gradient: 'from-rose-500 via-red-600 to-amber-500',
-    ringColor: 'ring-rose-400/70',
-    textColor: 'text-rose-700 dark:text-rose-300',
-    badgeBg: 'bg-rose-100 dark:bg-rose-500/20',
+    iconUrl: '/icons/ranks/mythic.png',
+    gradient: 'from-fuchsia-500 via-purple-600 to-amber-500',
+    ringColor: 'ring-fuchsia-400/70',
+    textColor: 'text-fuchsia-700 dark:text-fuchsia-300',
+    badgeBg: 'bg-fuchsia-100 dark:bg-fuchsia-500/20',
+  },
+  {
+    id: 'honor',
+    name: 'Mythical Honor',
+    minXp: 1500,
+    maxXp: 1999,
+    iconUrl: '/icons/ranks/honor.png',
+    gradient: 'from-indigo-500 via-sky-500 to-violet-700',
+    ringColor: 'ring-indigo-400/70',
+    textColor: 'text-indigo-700 dark:text-indigo-300',
+    badgeBg: 'bg-indigo-100 dark:bg-indigo-500/20',
   },
   {
     id: 'glory',
     name: 'Mythical Glory',
-    minXp: 1500,
+    minXp: 2000,
+    maxXp: 2599,
+    iconUrl: '/icons/ranks/glory.png',
+    gradient: 'from-amber-400 via-fuchsia-500 to-purple-700',
+    ringColor: 'ring-amber-400/80',
+    textColor: 'text-purple-700 dark:text-amber-300',
+    badgeBg: 'bg-gradient-to-r from-amber-100 to-purple-100 dark:from-amber-500/20 dark:to-purple-500/20',
+  },
+  {
+    id: 'immortal',
+    name: 'Mythical Immortal',
+    minXp: 2600,
     maxXp: null,
-    gradient: 'from-amber-300 via-yellow-500 to-fuchsia-600',
-    ringColor: 'ring-yellow-400/80',
-    textColor: 'text-amber-700 dark:text-yellow-300',
-    badgeBg: 'bg-gradient-to-r from-amber-100 to-fuchsia-100 dark:from-amber-500/20 dark:to-fuchsia-500/20',
+    iconUrl: '/icons/ranks/immortal.png',
+    gradient: 'from-rose-500 via-amber-400 to-red-700',
+    ringColor: 'ring-rose-400/80',
+    textColor: 'text-rose-700 dark:text-amber-300',
+    badgeBg: 'bg-gradient-to-r from-rose-100 to-amber-100 dark:from-rose-500/20 dark:to-amber-500/20',
   },
 ];
 

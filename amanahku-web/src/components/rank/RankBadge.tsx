@@ -1,36 +1,24 @@
-import { Crown, Sparkles, Star } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import type { RankStatus } from '@/lib/domain/rank';
 import { cn } from '@/lib/utils';
 
 export function RankEmblem({ rank, size = 'md' }: { rank: RankStatus; size?: 'sm' | 'md' | 'lg' }) {
-  const dims = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-14 w-14' : 'h-10 w-10';
-  const iconDims = size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-7 w-7' : 'h-5 w-5';
+  const dims = size === 'sm' ? 'h-9 w-9' : size === 'lg' ? 'h-16 w-16' : 'h-11 w-11';
 
   return (
     <div
       className={cn(
-        'relative flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md ring-2',
-        rank.tier.gradient,
+        'relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-900 shadow-md ring-2',
         rank.tier.ringColor,
         dims,
       )}
     >
-      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full opacity-25" aria-hidden="true">
-        <path
-          d="M20 3 L35 10 V21 C35 30 27 36 20 38 C13 36 5 30 5 21 V10 Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-      </svg>
-      {rank.tier.id === 'glory' || rank.tier.id === 'mythic' ? (
-        <Crown className={iconDims} />
-      ) : rank.tier.id === 'legend' || rank.tier.id === 'epic' ? (
-        <Sparkles className={iconDims} />
-      ) : (
-        <Star className={cn(iconDims, 'fill-white/90')} />
-      )}
+      <img
+        src={rank.tier.iconUrl}
+        alt={rank.tier.name}
+        className="h-full w-full object-cover"
+        loading="lazy"
+      />
     </div>
   );
 }
@@ -39,13 +27,17 @@ export function RankBadgePill({ rank }: { rank: RankStatus }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1',
+        'inline-flex items-center gap-1.5 rounded-full py-0.5 pl-1 pr-2.5 text-xs font-bold ring-1',
         rank.tier.badgeBg,
         rank.tier.textColor,
         rank.tier.ringColor,
       )}
     >
-      <span className={cn('h-2 w-2 rounded-full bg-gradient-to-r', rank.tier.gradient)} />
+      <img
+        src={rank.tier.iconUrl}
+        alt={rank.tier.name}
+        className="h-4 w-4 rounded-full object-cover"
+      />
       {rank.tier.name} {rank.division}
     </span>
   );

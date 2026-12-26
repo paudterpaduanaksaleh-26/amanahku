@@ -94,7 +94,7 @@ export function ParentFamilyPage() {
   };
 
   const openTierModal = () => {
-    setDraftTiers(state.rankTiers.map((t) => ({ ...t })));
+    setDraftTiers(resolveRankTiers(state.rankTiers).map((t) => ({ id: t.id, name: t.name, minXp: t.minXp })));
     setTierModalOpen(true);
   };
 
@@ -197,7 +197,7 @@ export function ParentFamilyPage() {
               </Button>
               <Button size="sm" variant="outline" onClick={openTierModal}>
                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                Atur 8 Tier Rank
+                Atur 10 Tier Rank
               </Button>
             </div>
           </div>
@@ -285,7 +285,7 @@ export function ParentFamilyPage() {
               </Button>
               <Button size="sm" variant="outline" onClick={openTierModal}>
                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                Atur 8 Tier Rank
+                Atur 10 Tier Rank
               </Button>
             </div>
           </div>
@@ -521,10 +521,10 @@ export function ParentFamilyPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Modal Pengaturan 8 Tier Rank */}
+      {/* Modal Pengaturan 10 Tier Rank */}
       <Dialog open={tierModalOpen} onOpenChange={setTierModalOpen}>
         <DialogContent className="max-w-xl">
-          <DialogTitle>Pengaturan 8 Tier Rank</DialogTitle>
+          <DialogTitle>Pengaturan 10 Tier Rank (Mobile Legends)</DialogTitle>
           <DialogDescription>
             Sesuaikan nama dan batas minimal XP untuk setiap tier (Warrior hingga Mythical Glory).
           </DialogDescription>
@@ -537,7 +537,13 @@ export function ParentFamilyPage() {
                     key={t.id}
                     className="grid grid-cols-12 items-center gap-2 rounded-xl border border-slate-200/80 p-2.5 dark:border-slate-800"
                   >
-                    <div className="col-span-1 text-center text-xs font-bold text-slate-400">{idx + 1}</div>
+                    <div className="col-span-1 flex items-center justify-center">
+                      <img
+                        src={`/icons/ranks/${t.id}.png`}
+                        alt={t.name}
+                        className="h-7 w-7 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+                      />
+                    </div>
                     <div className="col-span-5">
                       <Input
                         value={t.name}
@@ -584,7 +590,7 @@ export function ParentFamilyPage() {
               </Button>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={() => setTierModalOpen(false)}>Batal</Button>
-                <Button type="submit">Simpan 8 Tier</Button>
+                <Button type="submit">Simpan 10 Tier</Button>
               </div>
             </div>
           </form>

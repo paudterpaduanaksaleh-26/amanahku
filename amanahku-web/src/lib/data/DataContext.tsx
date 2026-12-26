@@ -1272,12 +1272,12 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
 
     updateRankTiers: (tiers) => {
       setState((s) => ({ ...s, rankTiers: tiers }));
-      toast.success('Pengaturan 8 Tier Rank berhasil disimpan.');
+      toast.success('Pengaturan 10 Tier Rank berhasil disimpan.');
     },
 
     resetRankTiers: () => {
       setState((s) => ({ ...s, rankTiers: DEFAULT_RANK_TIER_CONFIGS }));
-      toast.success('Pengaturan 8 Tier Rank dikembalikan ke default.');
+      toast.success('Pengaturan 10 Tier Rank dikembalikan ke default.');
     },
 
     recordViolation: (memberId, title, xpPenalty, pointsPenalty, note) => {
