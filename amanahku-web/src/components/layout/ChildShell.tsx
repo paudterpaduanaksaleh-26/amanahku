@@ -1,6 +1,7 @@
 import { BookHeart, Download, Gift, Home, ListChecks, LogOut, MoonStar } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { NotificationPermissionBanner } from '@/components/layout/NotificationPermissionBanner';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { MemberAvatar } from '@/components/ui/member-avatar';
 import { usePwaInstall } from '@/hooks/usePwaInstall';
@@ -59,7 +60,10 @@ export function ChildShell({ title, children }: { title: string; children: React
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl p-4 pb-28 md:p-6">{children}</main>
+      <main className="mx-auto max-w-3xl p-4 pb-28 md:p-6">
+        <NotificationPermissionBanner />
+        {children}
+      </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto grid max-w-3xl grid-cols-5 items-end gap-1 px-1.5 pb-1.5 pt-1">

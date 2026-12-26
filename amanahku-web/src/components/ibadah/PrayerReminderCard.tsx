@@ -31,13 +31,21 @@ export function PrayerReminderCard({ compact = false }: { compact?: boolean }) {
     setPermission(result);
     if (result === 'granted') {
       toast.success('Notifikasi waktu sholat diaktifkan di perangkat ini!');
+      void showDeviceNotification(
+        'Notifikasi AmanahKu Aktif',
+        `Pengingat sholat & amanah siap muncul di perangkat ini (${state.family.city}).`,
+      );
     } else {
       toast.warning('Izin notifikasi belum diberikan di browser/HP.');
     }
   };
 
   const testNotification = () => {
-    showDeviceNotification(
+    if (permission !== 'granted') {
+      void requestPermission();
+      return;
+    }
+    void showDeviceNotification(
       'Tes Pengingat Sholat — AmanahKu',
       `Notifikasi berhasil aktif untuk jadwal ${state.family.city}.`,
     );

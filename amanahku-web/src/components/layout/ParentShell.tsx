@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { NotificationPermissionBanner } from '@/components/layout/NotificationPermissionBanner';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -284,7 +285,10 @@ export function ParentShell({
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl p-4 pb-28 md:p-6 lg:pb-8">{children}</main>
+        <main className="mx-auto max-w-7xl p-4 pb-28 md:p-6 lg:pb-8">
+          <NotificationPermissionBanner />
+          {children}
+        </main>
       </div>
 
       {/* Mobile Bottom Navigation dengan Tombol Tengah Menonjol */}

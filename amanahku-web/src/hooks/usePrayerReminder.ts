@@ -16,22 +16,36 @@ function toMinutes(hhmm: string): number {
   return (h || 0) * 60 + (m || 0);
 }
 
-export function showDeviceNotification(title: string, body: string) {
+export async function showDeviceNotification(title: string, body: string) {
   toast.info(title, { description: body, duration: 7000 });
-  if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+  if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') {
+    return;
+  }
+
+  const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean } = {
+    body,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: `amanahku-${Date.now()}`,
+    renotify: true,
+    vibrate: [200, 100, 200],
+  };
+
+  // Pada PWA Android, ServiceWorkerRegistration.showNotification adalah cara resmi agar muncul di panel notifikasi HP
+  if ('serviceWorker' in navigator) {
     try {
-      new Notification(title, {
-        body,
-        icon: '/icons/amanahku-logo.png',
-      });
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, options);
+      return;
     } catch {
-      // Beberapa browser mobile mewajibkan ServiceWorkerRegistration.showNotification
-      if ('serviceWorker' in navigator) {
-        void navigator.serviceWorker.ready.then((reg) => {
-          void reg.showNotification(title, { body, icon: '/icons/amanahku-logo.png' });
-        });
-      }
+      // Fallback ke Notification API standar
     }
+  }
+
+  try {
+    new Notification(title, options);
+  } catch {
+    // Abaikan jika browser memblokir constructor Notification
   }
 }
 
