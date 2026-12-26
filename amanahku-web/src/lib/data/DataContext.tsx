@@ -9,6 +9,7 @@ import {
   getActiveFamilyKey,
   mergeSharedState,
   pushCloudFamilyState,
+  stableStringify,
   subscribeCloudFamilyState,
 } from '@/lib/supabase/sync';
 import { todayIsoDate } from '@/lib/utils';
@@ -161,10 +162,10 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
       .then(async (remote) => {
         if (!active) return;
         if (remote) {
-          lastSyncedJsonRef.current = JSON.stringify(remote);
+          lastSyncedJsonRef.current = stableStringify(remote);
           setState((prev) => mergeSharedState(prev, remote));
         } else {
-          lastSyncedJsonRef.current = JSON.stringify(extractSharedState(state));
+          lastSyncedJsonRef.current = stableStringify(extractSharedState(state));
           await pushCloudFamilyState(familyKey, state);
         }
         if (!active) return;
@@ -181,7 +182,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
 
     const unsubscribe = subscribeCloudFamilyState(familyKey, (remoteShared) => {
       if (!active) return;
-      const remoteJson = JSON.stringify(remoteShared);
+      const remoteJson = stableStringify(remoteShared);
       if (remoteJson === lastSyncedJsonRef.current) return;
       lastSyncedJsonRef.current = remoteJson;
       setState((prev) => mergeSharedState(prev, remoteShared));
@@ -195,27 +196,33 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataMode, familyKey]);
 
-  // Push perubahan state keluarga ke Supabase (debounce 350ms, abaikan perubahan sesi lokal saja)
+  // Push perubahan state keluarga ke Supabase (debounce 400ms, tanpa kedipan badge saat save cepat)
   useEffect(() => {
     if (dataMode !== 'supabase' || !cloudHydratedRef.current) return;
-    const sharedJson = JSON.stringify(extractSharedState(state));
+    const sharedJson = stableStringify(extractSharedState(state));
     if (sharedJson === lastSyncedJsonRef.current) return;
 
+    let indicatorTimer: number | undefined;
     const timer = window.setTimeout(() => {
       lastSyncedJsonRef.current = sharedJson;
-      setCloudStatus('syncing');
+      indicatorTimer = window.setTimeout(() => {
+        setCloudStatus('syncing');
+      }, 450);
       void pushCloudFamilyState(familyKey, state)
         .then(() => {
+          if (indicatorTimer !== undefined) window.clearTimeout(indicatorTimer);
           setCloudStatus('synced');
         })
         .catch((err) => {
+          if (indicatorTimer !== undefined) window.clearTimeout(indicatorTimer);
           console.error('Supabase push error:', err);
           setCloudStatus('error');
         });
-    }, 350);
+    }, 400);
 
     return () => {
       window.clearTimeout(timer);
+      if (indicatorTimer !== undefined) window.clearTimeout(indicatorTimer);
     };
   }, [state, dataMode, familyKey]);
 
