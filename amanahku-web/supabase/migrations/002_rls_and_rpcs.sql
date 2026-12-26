@@ -73,28 +73,35 @@ ALTER TABLE public.prayer_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quran_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
--- Isolasi baca dasar per family_id
+-- Isolasi baca dasar per family_id (idempotent)
+DROP POLICY IF EXISTS families_select ON public.families;
 CREATE POLICY families_select ON public.families
   FOR SELECT USING (id = public.current_family_id());
 
+DROP POLICY IF EXISTS families_update_owner ON public.families;
 CREATE POLICY families_update_owner ON public.families
   FOR UPDATE USING (id = public.current_family_id() AND public.current_member_role() = 'owner');
 
+DROP POLICY IF EXISTS members_select_family ON public.family_members;
 CREATE POLICY members_select_family ON public.family_members
   FOR SELECT USING (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS members_manage_owner ON public.family_members;
 CREATE POLICY members_manage_owner ON public.family_members
   FOR ALL USING (family_id = public.current_family_id() AND public.current_member_role() = 'owner')
   WITH CHECK (family_id = public.current_family_id() AND public.current_member_role() = 'owner');
 
 -- Tasks & Instances
+DROP POLICY IF EXISTS tasks_select_family ON public.tasks;
 CREATE POLICY tasks_select_family ON public.tasks
   FOR SELECT USING (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS tasks_write_parent ON public.tasks;
 CREATE POLICY tasks_write_parent ON public.tasks
   FOR ALL USING (family_id = public.current_family_id() AND public.is_parent())
   WITH CHECK (family_id = public.current_family_id() AND public.is_parent());
 
+DROP POLICY IF EXISTS task_instances_select ON public.task_instances;
 CREATE POLICY task_instances_select ON public.task_instances
   FOR SELECT USING (
     family_id = public.current_family_id()
@@ -102,13 +109,16 @@ CREATE POLICY task_instances_select ON public.task_instances
   );
 
 -- Rewards & Redemptions
+DROP POLICY IF EXISTS rewards_select_family ON public.rewards;
 CREATE POLICY rewards_select_family ON public.rewards
   FOR SELECT USING (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS rewards_write_parent ON public.rewards;
 CREATE POLICY rewards_write_parent ON public.rewards
   FOR ALL USING (family_id = public.current_family_id() AND public.is_parent())
   WITH CHECK (family_id = public.current_family_id() AND public.is_parent());
 
+DROP POLICY IF EXISTS redemptions_select ON public.redemptions;
 CREATE POLICY redemptions_select ON public.redemptions
   FOR SELECT USING (
     family_id = public.current_family_id()
@@ -116,6 +126,7 @@ CREATE POLICY redemptions_select ON public.redemptions
   );
 
 -- Point Ledger (Append-only: hanya baca dari client; mutasi lewat RPC/Edge Function)
+DROP POLICY IF EXISTS point_ledger_select ON public.point_ledger;
 CREATE POLICY point_ledger_select ON public.point_ledger
   FOR SELECT USING (
     family_id = public.current_family_id()
@@ -123,9 +134,11 @@ CREATE POLICY point_ledger_select ON public.point_ledger
   );
 
 -- Prayer Times & Logs
+DROP POLICY IF EXISTS prayer_times_select ON public.prayer_times;
 CREATE POLICY prayer_times_select ON public.prayer_times
   FOR SELECT USING (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS prayer_logs_select ON public.prayer_logs;
 CREATE POLICY prayer_logs_select ON public.prayer_logs
   FOR SELECT USING (
     family_id = public.current_family_id()
@@ -133,6 +146,7 @@ CREATE POLICY prayer_logs_select ON public.prayer_logs
   );
 
 -- Quran Logs
+DROP POLICY IF EXISTS quran_logs_select ON public.quran_logs;
 CREATE POLICY quran_logs_select ON public.quran_logs
   FOR SELECT USING (
     family_id = public.current_family_id()
@@ -140,6 +154,7 @@ CREATE POLICY quran_logs_select ON public.quran_logs
   );
 
 -- Audit Logs (hanya parent)
+DROP POLICY IF EXISTS audit_logs_select_parent ON public.audit_logs;
 CREATE POLICY audit_logs_select_parent ON public.audit_logs
   FOR SELECT USING (family_id = public.current_family_id() AND public.is_parent());
 

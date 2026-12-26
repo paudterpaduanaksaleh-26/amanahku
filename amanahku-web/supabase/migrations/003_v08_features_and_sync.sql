@@ -88,22 +88,27 @@ ALTER TABLE public.daily_journals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.violations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.family_settings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS reward_proposals_family ON public.reward_proposals;
 CREATE POLICY reward_proposals_family ON public.reward_proposals
   FOR ALL USING (family_id = public.current_family_id())
   WITH CHECK (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS habits_family ON public.habits;
 CREATE POLICY habits_family ON public.habits
   FOR ALL USING (family_id = public.current_family_id())
   WITH CHECK (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS daily_journals_family ON public.daily_journals;
 CREATE POLICY daily_journals_family ON public.daily_journals
   FOR ALL USING (family_id = public.current_family_id())
   WITH CHECK (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS violations_family ON public.violations;
 CREATE POLICY violations_family ON public.violations
   FOR ALL USING (family_id = public.current_family_id())
   WITH CHECK (family_id = public.current_family_id());
 
+DROP POLICY IF EXISTS family_settings_family ON public.family_settings;
 CREATE POLICY family_settings_family ON public.family_settings
   FOR ALL USING (family_id = public.current_family_id())
   WITH CHECK (family_id = public.current_family_id());
@@ -118,6 +123,7 @@ CREATE TABLE IF NOT EXISTS public.family_states (
 ALTER TABLE public.family_states ENABLE ROW LEVEL SECURITY;
 
 -- Kebijakan akses berbasis family_key (untuk pairing device keluarga via anon key / authenticated)
+DROP POLICY IF EXISTS family_states_rw ON public.family_states;
 CREATE POLICY family_states_rw ON public.family_states
   FOR ALL USING (true)
   WITH CHECK (true);
