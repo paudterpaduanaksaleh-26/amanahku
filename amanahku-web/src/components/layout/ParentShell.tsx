@@ -17,20 +17,15 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MemberAvatar } from '@/components/ui/member-avatar';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useAppData } from '@/lib/data/DataContext';
 import { cn } from '@/lib/utils';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 const NAV_GROUPS = [
   {
@@ -79,25 +74,7 @@ export function ParentShell({
   const { state, currentUser, logout, resetMockData, resetSimulationZero, dataMode, cloudStatus } = useAppData();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
-
-  const handleInstall = async () => {
-    if (installPrompt) {
-      await installPrompt.prompt();
-      setInstallPrompt(null);
-      return;
-    }
-    toast.info('Pasang AmanahKu: buka menu browser (⋮) lalu pilih "Install app / Tambahkan ke Layar Utama".');
-  };
+  const { isInstalled, triggerInstall } = usePwaInstall();
 
   const pendingCount =
     state.taskInstances.filter((t) => t.status === 'pending').length +
@@ -292,16 +269,17 @@ export function ParentShell({
 
           <div className="flex shrink-0 items-center gap-2">
             {actions}
-            <Button
-              size="sm"
-              variant="emerald"
-              onClick={() => void handleInstall()}
-              className="hidden sm:inline-flex"
-              title="Install AmanahKu untuk akses cepat"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Install
-            </Button>
+            {!isInstalled && (
+              <Button
+                size="sm"
+                variant="emerald"
+                onClick={() => void triggerInstall()}
+                title="Install AmanahKu untuk akses cepat"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Install</span>
+              </Button>
+            )}
             <ThemeToggle />
           </div>
         </header>

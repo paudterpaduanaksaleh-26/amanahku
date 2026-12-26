@@ -1,14 +1,16 @@
-import { BookHeart, Gift, Home, ListChecks, LogOut, MoonStar } from 'lucide-react';
+import { BookHeart, Download, Gift, Home, ListChecks, LogOut, MoonStar } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { MemberAvatar } from '@/components/ui/member-avatar';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useAppData } from '@/lib/data/DataContext';
 import { cn } from '@/lib/utils';
 
 export function ChildShell({ title, children }: { title: string; children: ReactNode }) {
   const { currentUser, logout, state } = useAppData();
   const navigate = useNavigate();
+  const { isInstalled, triggerInstall } = usePwaInstall();
 
   const handleLogout = () => {
     logout();
@@ -32,6 +34,17 @@ export function ChildShell({ title, children }: { title: string; children: React
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={() => void triggerInstall()}
+                aria-label="Install Aplikasi"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Install</span>
+              </button>
+            )}
             <ThemeToggle />
             <button
               type="button"

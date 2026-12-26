@@ -1,4 +1,4 @@
-import { KeyRound, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
+import { Download, KeyRound, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MemberAvatar } from '@/components/ui/member-avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useAppData } from '@/lib/data/DataContext';
 import { cn } from '@/lib/utils';
 
 export function LoginPage() {
   const { state, children, loginParent, loginChild, dataMode, cloudStatus, familyKey, setFamilyKey } = useAppData();
   const navigate = useNavigate();
+  const { canPrompt, isInstalled, triggerInstall } = usePwaInstall();
 
   const [email, setEmail] = useState('ayah@keluargahanan.id');
   const [password, setPassword] = useState('••••••••');
@@ -195,6 +197,20 @@ export function LoginPage() {
                 Hubungkan
               </Button>
             </form>
+          )}
+          {!isInstalled && (
+            <div>
+              <Button
+                type="button"
+                size="sm"
+                variant={canPrompt ? 'emerald' : 'outline'}
+                onClick={() => void triggerInstall()}
+                className="rounded-full"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Install Aplikasi AmanahKu
+              </Button>
+            </div>
           )}
         </div>
       </div>
