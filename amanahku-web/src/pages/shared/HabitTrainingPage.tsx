@@ -37,7 +37,7 @@ function getWeekDays(): Array<{ iso: string; dayLabel: string; dayNum: number }>
 }
 
 export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
-  const { state, currentUser, children, toggleHabit, addHabit, updateHabit, deleteHabit } = useAppData();
+  const { state, currentUser, children, childSummaries, toggleHabit, addHabit, updateHabit, deleteHabit } = useAppData();
   const [selectedChildId, setSelectedChildId] = useState<string>(
     mode === 'child' ? (currentUser?.id ?? children[0]?.id ?? '') : (children[0]?.id ?? ''),
   );
@@ -52,6 +52,12 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
 
   const weekDays = useMemo(() => getWeekDays(), []);
   const activeChildId = mode === 'child' ? (currentUser?.id ?? selectedChildId) : selectedChildId;
+  const childHeroGradient =
+    mode === 'child'
+      ? (childSummaries.find((c) => c.member.id === activeChildId)?.rank.tier.heroGradient ??
+        'from-emerald-600 via-emerald-700 to-teal-900')
+      : undefined;
+  const isChild = mode === 'child';
 
   const habits = useMemo(() => {
     return state.habits
@@ -124,10 +130,17 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
       )}
 
       {/* Weekly Strip + Star Summary */}
-      <div className="bento-card space-y-4 p-4 md:p-5">
+      <div
+        className={cn(
+          'space-y-4 p-4 md:p-5',
+          isChild ? 'rounded-3xl bg-[#FFF9ED] text-slate-900 shadow-xl shadow-black/15' : 'bento-card',
+        )}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">To-Do List Harian &amp; Sholat 5 Waktu</h2>
+            <h2 className={cn('text-base font-bold', isChild ? 'text-slate-900' : 'text-slate-900 dark:text-white')}>
+              To-Do List Harian &amp; Sholat 5 Waktu
+            </h2>
             <p className="text-xs text-slate-500">
               {completedCount}/{habits.length} kebiasaan selesai · Terhubung jadwal sholat {state.family.city}
             </p>
@@ -138,7 +151,7 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
               {totalStarsEarned} Bintang
             </Badge>
             {mode === 'child' && (
-              <Button size="sm" variant="outline" onClick={openAdd}>
+              <Button size="sm" variant="outline" className="rounded-full" onClick={openAdd}>
                 <Plus className="h-3.5 w-3.5" />
                 Tambah
               </Button>
@@ -155,10 +168,14 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
                 type="button"
                 onClick={() => setSelectedDate(d.iso)}
                 className={cn(
-                  'flex flex-col items-center rounded-xl py-2 text-center transition',
+                  'flex flex-col items-center rounded-2xl py-2 text-center transition',
                   active
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 dark:bg-slate-800/60 dark:text-slate-300',
+                    ? isChild
+                      ? 'bg-indigo-950 text-white shadow-md'
+                      : 'bg-emerald-600 text-white shadow-xs'
+                    : isChild
+                      ? 'bg-amber-100/60 text-slate-700 hover:bg-amber-100'
+                      : 'bg-slate-50 text-slate-600 hover:bg-slate-100 dark:bg-slate-800/60 dark:text-slate-300',
                 )}
               >
                 <span className="text-[10px] font-semibold">{d.dayLabel}</span>
@@ -168,13 +185,18 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
           })}
         </div>
 
-        <Progress value={progressPct} barClassName="bg-emerald-600" />
+        <Progress value={progressPct} barClassName={isChild ? 'bg-indigo-950' : 'bg-emerald-600'} />
       </div>
 
       {/* Habit Timeline List */}
       <div className="space-y-2.5">
         {habits.length === 0 ? (
-          <div className="bento-card p-8 text-center text-sm text-slate-500">
+          <div
+            className={cn(
+              'p-8 text-center text-sm text-slate-500',
+              isChild ? 'rounded-3xl bg-[#FFF9ED]' : 'bento-card',
+            )}
+          >
             Belum ada daftar habit harian. Klik Tambah untuk membuat rutinitas pagi hingga malam.
           </div>
         ) : (
@@ -184,8 +206,15 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
               <div
                 key={h.id}
                 className={cn(
-                  'bento-card flex items-center justify-between gap-3 p-3.5 transition',
-                  done && 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/5',
+                  'flex items-center justify-between gap-3 p-3.5 transition',
+                  isChild
+                    ? done
+                      ? 'rounded-2xl bg-[#FFF9ED]/85 text-slate-900 shadow-md ring-2 ring-emerald-400/60'
+                      : 'rounded-2xl bg-[#FFF9ED] text-slate-900 shadow-md'
+                    : cn(
+                        'bento-card',
+                        done && 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/5',
+                      ),
                 )}
               >
                 <button
@@ -316,5 +345,5 @@ export function HabitTrainingPage({ mode }: { mode: 'parent' | 'child' }) {
     );
   }
 
-  return <ChildShell title="Habit Training">{content}</ChildShell>;
+  return <ChildShell title="Habit Training" heroGradient={childHeroGradient}>{content}</ChildShell>;
 }

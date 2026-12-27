@@ -59,40 +59,41 @@ export function ChildRewardsPage() {
     setRequestOpen(false);
   };
 
+  const heroGradient = summary?.rank.tier.heroGradient ?? 'from-emerald-600 via-emerald-700 to-teal-900';
+
   return (
-    <ChildShell title="Toko Hadiah">
+    <ChildShell title="Toko Hadiah" heroGradient={heroGradient}>
       <div className="space-y-4">
-        {/* Saldo Poin */}
-        <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-4">
+        {/* Saldo Poin (Warm Amber Organic Card) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-amber-400 via-amber-400 to-orange-500 p-4 text-slate-950 shadow-xl shadow-black/15">
           <div className="flex items-center gap-2.5">
-            <Trophy className="h-5 w-5 text-emerald-600" />
+            <Trophy className="h-6 w-6 text-slate-900" />
             <div>
-              <p className="text-xs text-slate-500">Saldo poin kamu</p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">{balance} poin</p>
-              <p className="text-[11px] text-slate-500">
-                Masuk <strong className="text-emerald-600">+{totalEarned}</strong> · Terpakai{' '}
-                <strong className="text-rose-600">-{totalSpent}</strong>
+              <p className="text-xs font-semibold text-slate-900/75">Saldo poin kamu</p>
+              <p className="text-2xl font-extrabold text-slate-950">{balance} poin</p>
+              <p className="text-[11px] font-medium text-slate-900/80">
+                Masuk <strong>+{totalEarned}</strong> · Terpakai <strong>-{totalSpent}</strong>
               </p>
             </div>
           </div>
-          <Button size="sm" onClick={() => setRequestOpen(true)}>
+          <Button size="sm" className="rounded-full bg-indigo-950 text-white hover:bg-indigo-900" onClick={() => setRequestOpen(true)}>
             <Sparkles className="h-3.5 w-3.5" />
             Request Hadiah Baru
           </Button>
         </div>
 
         {/* Rincian Perolehan Poin Anak */}
-        <div className="bento-card p-4">
+        <div className="rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-lg shadow-black/10">
           <button
             type="button"
             onClick={() => setShowPointDetails((v) => !v)}
             className="flex w-full items-center justify-between text-left"
           >
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Rincian Perolehan Poin Kamu</h2>
+              <h2 className="text-sm font-bold text-slate-900">Rincian Perolehan Poin Kamu</h2>
               <p className="text-[11px] text-slate-500">Lihat asal poin masuk, pemakaian hadiah, &amp; peluang poin hari ini</p>
             </div>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-slate-700">
               {showPointDetails ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </span>
           </button>
@@ -173,18 +174,17 @@ export function ChildRewardsPage() {
         {/* Daftar Hadiah */}
         <div className="grid gap-3 sm:grid-cols-2">
           {activeRewards.map((r) => (
-            <div key={r.id} className="bento-card flex flex-col justify-between gap-3 p-4">
+            <div key={r.id} className="flex flex-col justify-between gap-3 rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-lg shadow-black/10">
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <Gift className="h-4 w-4 text-amber-500" />
                   <Badge variant="amber">{r.costPoints} poin</Badge>
                 </div>
-                <p className="font-semibold text-slate-900 dark:text-white">{r.title}</p>
+                <p className="font-semibold text-slate-900">{r.title}</p>
                 <p className="text-xs text-slate-500">{r.category}</p>
               </div>
               <Button
-                variant="emerald"
-                className="w-full"
+                className="w-full rounded-2xl bg-indigo-950 text-white hover:bg-indigo-900 disabled:bg-slate-200 disabled:text-slate-500"
                 disabled={balance < r.costPoints}
                 onClick={() => redeemReward(r.id, me.id)}
               >
@@ -195,12 +195,12 @@ export function ChildRewardsPage() {
         </div>
 
         {myProposals.length > 0 && (
-          <div className="bento-card space-y-2.5 p-4">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Request Hadiah Kamu</h2>
+          <div className="space-y-2.5 rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-lg shadow-black/10">
+            <h2 className="text-sm font-bold text-slate-900">Request Hadiah Kamu</h2>
             {myProposals.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3 dark:border-slate-800">
+              <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/70 bg-white/80 p-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{p.title}</p>
+                  <p className="text-sm font-semibold text-slate-900">{p.title}</p>
                   <p className="text-xs text-slate-500">
                     {p.category}
                     {p.note ? ` · ${p.note}` : ''}
@@ -222,12 +222,12 @@ export function ChildRewardsPage() {
         )}
 
         {myRedemptions.length > 0 && (
-          <div className="bento-card space-y-2.5 p-4">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Penukaran Kamu</h2>
+          <div className="space-y-2.5 rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-lg shadow-black/10">
+            <h2 className="text-sm font-bold text-slate-900">Penukaran Kamu</h2>
             {myRedemptions.map((rd) => (
-              <div key={rd.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3 dark:border-slate-800">
+              <div key={rd.id} className="flex items-center justify-between gap-2 rounded-2xl border border-amber-200/70 bg-white/80 p-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{rd.rewardTitle}</p>
+                  <p className="text-sm font-semibold text-slate-900">{rd.rewardTitle}</p>
                   <p className="text-xs text-slate-500">{rd.costSnapshot} poin · {rd.createdAt}</p>
                 </div>
                 <Badge variant={rd.status === 'fulfilled' ? 'emerald' : rd.status === 'rejected' ? 'rose' : 'amber'}>

@@ -305,6 +305,15 @@ export function createInitialMockState(): AppState {
     ],
     screenQuotaMinutes: 60,
     screenTimeRequests: [],
+    parentMemos: [
+      {
+        id: 'memo-1',
+        memberId: 'all',
+        message: 'Semangat hari ini ya nak! Jangan lupa sholat tepat waktu dan rapikan kamar.',
+        authorName: 'Ayah & Bunda',
+        createdAt: today,
+      },
+    ],
     screenSessions: [
       { id: 'ss-1', memberId: 'm-nadia', memberName: 'Nadia', date: today, startedAt: '14:00', endedAt: '14:35', needsReview: false, minutes: 35 },
       { id: 'ss-2', memberId: 'm-rafi', memberName: 'Rafi', date: 'Kemarin', startedAt: '22:10', endedAt: '23:59', needsReview: true, minutes: 109 },
