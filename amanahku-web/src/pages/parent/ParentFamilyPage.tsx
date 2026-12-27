@@ -344,9 +344,9 @@ export function ParentFamilyPage() {
           </div>
         </div>
 
-        <div className="bento-card p-5">
+        <div className="bento-card min-w-0 overflow-hidden p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Anggota Keluarga ({state.members.length})</h2>
               <p className="text-xs text-slate-500">Klik tombol Edit untuk mengganti nama, foto profil, email, atau PIN.</p>
             </div>
@@ -357,10 +357,10 @@ export function ParentFamilyPage() {
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {state.members.map((m) => (
-              <div key={m.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3 dark:border-slate-800">
-                <div className="flex min-w-0 items-center gap-3">
+              <div key={m.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3 sm:flex-nowrap dark:border-slate-800">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <MemberAvatar name={m.name} avatarColor={m.avatarColor} avatarUrl={m.avatarUrl} sizeClass="h-10 w-10 text-sm" />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{m.name}</p>
                     <p className="truncate text-xs text-slate-500">{m.email ?? 'Login profil + PIN 6 digit'}</p>
                   </div>
@@ -369,14 +369,14 @@ export function ParentFamilyPage() {
                   <Badge variant={m.role === 'owner' ? 'default' : m.role === 'guardian' ? 'slate' : 'emerald'}>
                     {m.role}
                   </Badge>
-                  <Button variant="ghost" size="icon" onClick={() => openEdit(m)} title={`Edit ${m.name}`}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(m)} title={`Edit ${m.name}`}>
                     <Pencil className="h-4 w-4" />
                   </Button>
                   {m.role !== 'owner' && m.id !== currentUser?.id && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-rose-600 hover:text-rose-700"
+                      className="h-8 w-8 text-rose-600 hover:text-rose-700"
                       onClick={() => setDeleting(m)}
                       title={`Hapus ${m.name}`}
                     >

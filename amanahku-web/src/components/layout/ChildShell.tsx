@@ -20,7 +20,7 @@ export function ChildShell({ title, children }: { title: string; children: React
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -61,7 +61,7 @@ export function ChildShell({ title, children }: { title: string; children: React
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl p-4 pb-28 md:p-6">
+      <main className="mx-auto min-w-0 max-w-3xl p-4 pb-28 md:p-6">
         <NotificationPermissionBanner />
         {children}
       </main>

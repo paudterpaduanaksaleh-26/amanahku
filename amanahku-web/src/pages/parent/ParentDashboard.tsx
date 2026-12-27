@@ -331,7 +331,7 @@ export function ParentDashboard() {
 
         {/* Main Bento Grid: Antrean 1-Ketukan + Tren 7 Hari */}
         <section className="grid gap-4 lg:grid-cols-12">
-          <div className="bento-card p-4 md:p-5 lg:col-span-7">
+          <div className="bento-card min-w-0 overflow-hidden p-4 md:p-5 lg:col-span-7">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">Antrean Persetujuan 1-Ketukan</h2>
@@ -505,12 +505,12 @@ export function ParentDashboard() {
             </Tabs>
           </div>
 
-          <div className="bento-card p-4 md:p-5 lg:col-span-5">
+          <div className="bento-card min-w-0 overflow-hidden p-4 md:p-5 lg:col-span-5">
             <div className="mb-3">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Tren 7 Hari</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">Task selesai vs menit layar hiburan</p>
             </div>
-            <div className="h-60 w-full">
+            <div className="h-60 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={state.weeklyTrend} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />

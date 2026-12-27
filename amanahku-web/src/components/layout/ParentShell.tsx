@@ -91,7 +91,7 @@ export function ParentShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Desktop Grouped Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/80 bg-white lg:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
@@ -259,7 +259,7 @@ export function ParentShell({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Buka menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -286,7 +286,7 @@ export function ParentShell({
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl p-4 pb-28 md:p-6 lg:pb-8">
+        <main className="mx-auto min-w-0 max-w-7xl p-4 pb-28 md:p-6 lg:pb-8">
           <NotificationPermissionBanner />
           {children}
         </main>
