@@ -28,7 +28,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useAppData } from '@/lib/data/DataContext';
-import { formatMinutes } from '@/lib/utils';
+import { formatMinutes, todayIsoDate } from '@/lib/utils';
 
 export function ChildTodayPage() {
   const {
@@ -43,9 +43,11 @@ export function ChildTodayPage() {
     requestExtraScreenTime,
   } = useAppData();
 
+  const today = todayIsoDate();
   const me = currentUser ?? state.members.find((m) => m.role === 'child')!;
   const summary = childSummaries.find((c) => c.member.id === me.id);
-  const myTasks = state.taskInstances.filter((t) => t.memberId === me.id);
+  const myTasks = state.taskInstances.filter((t) => t.memberId === me.id && t.date === today);
+  const pastTasksCount = state.taskInstances.filter((t) => t.memberId === me.id && t.date < today).length;
   const activeSession = state.screenSessions.find((s) => s.memberId === me.id && !s.endedAt);
 
   const [manualOpen, setManualOpen] = useState(false);
@@ -333,7 +335,14 @@ export function ChildTodayPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">Amanah Hari Ini</h2>
-                <span className="text-xs font-semibold text-emerald-600">{done}/{myTasks.length} selesai</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-emerald-600">{done}/{myTasks.length} selesai</span>
+                  {pastTasksCount > 0 && (
+                    <Link to="/child/history" className="text-slate-500 underline-offset-2 hover:text-emerald-600 hover:underline">
+                      · {pastTasksCount} riwayat kemarin
+                    </Link>
+                  )}
+                </div>
               </div>
               <Button size="sm" variant="outline" onClick={() => setManualOpen(true)}>
                 <Plus className="h-3.5 w-3.5" />

@@ -24,6 +24,7 @@ import type {
   PrayerReminderSettings,
   PrayerStatus,
   Role,
+  TaskInstance,
   TaskStatus,
 } from './types';
 
@@ -241,6 +242,57 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
     };
   }, [state, dataMode, familyKey]);
 
+  // Auto-generate task harian setiap hari baru dari master task aktif
+  useEffect(() => {
+    const syncDailyTasks = () => {
+      const today = todayIsoDate();
+      const jsDay = new Date().getDay();
+      const isoWeekday = jsDay === 0 ? 7 : jsDay;
+
+      setState((s) => {
+        const activeChildIds = new Set(s.members.filter((m) => m.role === 'child' && m.active).map((m) => m.id));
+        const existingKeys = new Set(
+          s.taskInstances.filter((ti) => ti.date === today).map((ti) => `${ti.taskId}::${ti.memberId}`),
+        );
+        const generated: TaskInstance[] = [];
+
+        for (const task of s.tasks) {
+          if (!task.active) continue;
+          if (task.weekdays?.length && !task.weekdays.includes(isoWeekday)) continue;
+          for (const memberId of task.memberIds) {
+            if (!activeChildIds.has(memberId)) continue;
+            const key = `${task.id}::${memberId}`;
+            if (existingKeys.has(key)) continue;
+            const member = s.members.find((m) => m.id === memberId);
+            if (!member) continue;
+            existingKeys.add(key);
+            generated.push({
+              id: `ti-${today}-${task.id}-${memberId}`,
+              taskId: task.id,
+              taskTitle: task.title,
+              memberId,
+              memberName: member.name,
+              date: today,
+              status: 'todo',
+              points: task.points,
+              autoApproved: !task.requiresApproval,
+            });
+          }
+        }
+
+        if (generated.length === 0) return s;
+        return {
+          ...s,
+          taskInstances: [...generated, ...s.taskInstances],
+        };
+      });
+    };
+
+    syncDailyTasks();
+    const timer = window.setInterval(syncDailyTasks, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   // Auto-update jadwal sholat dari API Kemenag (myQuran v2) saat tanggal berubah / belum disinkronkan
   useEffect(() => {
     const today = todayIsoDate();
@@ -294,8 +346,9 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
       }
       const prayerDoneToday = Object.values(prayerMap).filter((s) => s !== 'belum').length;
 
-      const myTasks = state.taskInstances.filter((ti) => ti.memberId === member.id);
-      const tasksDoneToday = myTasks.filter((ti) => ti.status === 'approved').length;
+      const myAllTasks = state.taskInstances.filter((ti) => ti.memberId === member.id);
+      const myTodayTasks = myAllTasks.filter((ti) => ti.date === today);
+      const tasksDoneToday = myTodayTasks.filter((ti) => ti.status === 'approved').length;
 
       const screenUsedMinutes = state.screenSessions
         .filter((s) => s.memberId === member.id && s.date === today)
@@ -326,7 +379,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
 
       const rank = calculateChildRank({
         balance,
-        tasks: myTasks,
+        tasks: myAllTasks,
         habits: state.habits.filter((h) => h.memberId === member.id),
         journals: state.journals.filter((j) => j.memberId === member.id),
         prayers: state.prayerLogs.filter((p) => p.memberId === member.id),
@@ -344,7 +397,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
         prayerDoneToday,
         prayerStatuses: prayerMap,
         tasksDoneToday,
-        tasksTotalToday: myTasks.length,
+        tasksTotalToday: myTodayTasks.length,
         screenUsedMinutes,
         screenQuotaMinutes,
         lastQuran: lastQ ? `${lastQ.volumeOrSurah} (${lastQ.startPos}–${lastQ.endPos})` : 'Belum tercatat',

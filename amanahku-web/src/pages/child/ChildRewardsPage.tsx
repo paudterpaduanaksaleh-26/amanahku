@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useAppData } from '@/lib/data/DataContext';
+import { todayIsoDate } from '@/lib/utils';
 
 const SOURCE_LABELS: Record<string, string> = {
   task: 'Task Selesai',
@@ -33,8 +34,9 @@ export function ChildRewardsPage() {
   const activeRewards = state.rewards.filter((r) => r.active !== false);
   const myProposals = state.rewardProposals.filter((p) => p.memberId === me.id);
   const myRedemptions = state.redemptions.filter((r) => r.memberId === me.id);
+  const today = todayIsoDate();
   const myLedger = state.ledger.filter((l) => l.memberId === me.id);
-  const myOpenTasks = state.taskInstances.filter((t) => t.memberId === me.id && t.status !== 'approved');
+  const myOpenTasks = state.taskInstances.filter((t) => t.memberId === me.id && t.date === today && t.status !== 'approved');
 
   const totalEarned = myLedger.filter((l) => l.amount > 0).reduce((acc, l) => acc + l.amount, 0);
   const totalSpent = myLedger.filter((l) => l.amount < 0).reduce((acc, l) => acc + Math.abs(l.amount), 0);

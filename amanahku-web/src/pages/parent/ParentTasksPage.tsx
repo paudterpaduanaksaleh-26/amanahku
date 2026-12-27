@@ -5,11 +5,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAppData } from '@/lib/data/DataContext';
 import type { Task, TaskInstance, TaskStatus } from '@/lib/data/types';
+import { todayIsoDate } from '@/lib/utils';
 
 export function ParentTasksPage() {
   const { state, children, createTask, updateTask, deleteTask, updateTaskInstance, deleteTaskInstance } = useAppData();
+  const today = todayIsoDate();
+  const todayInstances = state.taskInstances.filter((ti) => ti.date === today);
+  const historyInstances = state.taskInstances.filter((ti) => ti.date < today);
   const [title, setTitle] = useState('');
   const [points, setPoints] = useState(10);
   const [requiresApproval, setRequiresApproval] = useState(true);
@@ -145,37 +150,82 @@ export function ParentTasksPage() {
           </div>
         </div>
 
-        {/* Task yang Sudah Dikerjakan / Riwayat Hari Ini */}
+        {/* Task Hari Ini & Riwayat Kemarin */}
         <div className="bento-card p-5">
           <div className="mb-3">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Task Anak Hari Ini &amp; Sudah Dikerjakan ({state.taskInstances.length})
+              Task Anak Hari Ini &amp; Riwayat
             </h2>
-            <p className="text-xs text-slate-500">Edit status/poin atau hapus catatan task yang sudah dikerjakan anak.</p>
+            <p className="text-xs text-slate-500">
+              Task rutin otomatis diperbarui setiap hari ({today}). Task hari sebelumnya tersimpan di tab Riwayat.
+            </p>
           </div>
-          <div className="space-y-2.5">
-            {state.taskInstances.map((ti) => (
-              <div key={ti.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3.5 dark:border-slate-800">
-                <div>
-                  <p className="font-semibold text-slate-900 dark:text-white">{ti.taskTitle}</p>
-                  <p className="text-xs text-slate-500">
-                    {ti.memberName} · {ti.date} · +{ti.points} poin
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Badge variant={ti.status === 'approved' ? 'emerald' : ti.status === 'pending' ? 'amber' : ti.status === 'rejected' ? 'rose' : 'slate'}>
-                    {ti.status}
-                  </Badge>
-                  <Button variant="ghost" size="icon" onClick={() => openEditInst(ti)} title="Edit status/poin">
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="text-rose-600" onClick={() => deleteTaskInstance(ti.id)} title="Hapus catatan">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Tabs defaultValue="today">
+            <TabsList className="mb-3">
+              <TabsTrigger value="today">Hari Ini ({todayInstances.length})</TabsTrigger>
+              <TabsTrigger value="history">Riwayat Kemarin ({historyInstances.length})</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="today" className="space-y-2.5">
+              {todayInstances.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-500 dark:bg-slate-800/40">
+                  Belum ada task anak untuk hari ini.
+                </p>
+              ) : (
+                todayInstances.map((ti) => (
+                  <div key={ti.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3.5 dark:border-slate-800">
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">{ti.taskTitle}</p>
+                      <p className="text-xs text-slate-500">
+                        {ti.memberName} · {ti.date} · +{ti.points} poin
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={ti.status === 'approved' ? 'emerald' : ti.status === 'pending' ? 'amber' : ti.status === 'rejected' ? 'rose' : 'slate'}>
+                        {ti.status}
+                      </Badge>
+                      <Button variant="ghost" size="icon" onClick={() => openEditInst(ti)} title="Edit status/poin">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="text-rose-600" onClick={() => deleteTaskInstance(ti.id)} title="Hapus catatan">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </TabsContent>
+
+            <TabsContent value="history" className="space-y-2.5">
+              {historyInstances.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-500 dark:bg-slate-800/40">
+                  Belum ada riwayat task dari hari-hari sebelumnya.
+                </p>
+              ) : (
+                historyInstances.map((ti) => (
+                  <div key={ti.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3.5 dark:border-slate-800">
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">{ti.taskTitle}</p>
+                      <p className="text-xs text-slate-500">
+                        {ti.memberName} · {ti.date} · +{ti.points} poin
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={ti.status === 'approved' ? 'emerald' : ti.status === 'pending' ? 'amber' : ti.status === 'rejected' ? 'rose' : 'slate'}>
+                        {ti.status}
+                      </Badge>
+                      <Button variant="ghost" size="icon" onClick={() => openEditInst(ti)} title="Edit status/poin">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="text-rose-600" onClick={() => deleteTaskInstance(ti.id)} title="Hapus catatan">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
 

@@ -1,7 +1,8 @@
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Trophy } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CheckCircle2, History, Trophy } from 'lucide-react';
 import { ChildShell } from '@/components/layout/ChildShell';
 import { Badge } from '@/components/ui/badge';
 import { useAppData } from '@/lib/data/DataContext';
+import { todayIsoDate } from '@/lib/utils';
 
 const SOURCE_LABELS: Record<string, string> = {
   task: 'Task Selesai',
@@ -17,8 +18,10 @@ export function ChildHistoryPage() {
   const { state, currentUser, childSummaries } = useAppData();
   const me = currentUser ?? state.members.find((m) => m.role === 'child')!;
   const summary = childSummaries.find((c) => c.member.id === me.id);
+  const today = todayIsoDate();
   const myLedger = state.ledger.filter((l) => l.memberId === me.id);
   const myViolations = state.violations.filter((v) => v.memberId === me.id);
+  const pastTasks = state.taskInstances.filter((t) => t.memberId === me.id && t.date < today);
 
   const totalEarned = myLedger.filter((l) => l.amount > 0).reduce((acc, l) => acc + l.amount, 0);
   const totalSpent = myLedger.filter((l) => l.amount < 0).reduce((acc, l) => acc + Math.abs(l.amount), 0);
@@ -68,6 +71,37 @@ export function ChildHistoryPage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {pastTasks.length > 0 && (
+          <div className="bento-card space-y-2.5 p-4">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
+              <History className="h-4 w-4 text-emerald-600" />
+              Riwayat Amanah Sebelumnya ({pastTasks.length})
+            </h2>
+            <div className="space-y-2">
+              {pastTasks.map((t) => (
+                <div key={t.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3 dark:border-slate-800">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{t.taskTitle}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {t.date} · +{t.points} poin
+                    </p>
+                  </div>
+                  <Badge variant={t.status === 'approved' ? 'emerald' : t.status === 'pending' ? 'amber' : t.status === 'rejected' ? 'rose' : 'slate'}>
+                    {t.status === 'approved' ? (
+                      <span className="inline-flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Selesai
+                      </span>
+                    ) : (
+                      t.status
+                    )}
+                  </Badge>
+                </div>
+              ))}
             </div>
           </div>
         )}
