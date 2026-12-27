@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarClock,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Clock,
   FileSignature,
@@ -170,83 +171,92 @@ export function ChildTodayPage() {
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Layanan Cepat
           </p>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
             <Link
               to="/child/habits"
-              className="bento-card flex flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:border-emerald-300"
+              className="bento-card flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:border-emerald-300"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
                 <ListChecks className="h-5 w-5" />
               </span>
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">Habit</span>
+              <span className="whitespace-nowrap text-[11px] font-semibold text-slate-800 sm:text-xs dark:text-slate-100">Habit</span>
             </Link>
             <Link
               to="/child/ibadah"
-              className="bento-card flex flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:border-sky-300"
+              className="bento-card flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:border-sky-300"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
                 <MoonStar className="h-5 w-5" />
               </span>
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">Ibadah</span>
+              <span className="whitespace-nowrap text-[11px] font-semibold text-slate-800 sm:text-xs dark:text-slate-100">Ibadah</span>
             </Link>
             <Link
               to="/child/quran"
-              className="bento-card flex flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:border-teal-300"
+              className="bento-card flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:border-teal-300"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400">
                 <BookOpen className="h-5 w-5" />
               </span>
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">Al-Qur&apos;an</span>
+              <span className="whitespace-nowrap text-[11px] font-semibold text-slate-800 sm:text-xs dark:text-slate-100">Al-Qur&apos;an</span>
             </Link>
             <Link
               to="/child/journal"
-              className="bento-card flex flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:border-amber-300"
+              className="bento-card flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:border-amber-300"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
                 <BookHeart className="h-5 w-5" />
               </span>
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">Jurnal</span>
+              <span className="whitespace-nowrap text-[11px] font-semibold text-slate-800 sm:text-xs dark:text-slate-100">Jurnal</span>
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
             <Link
               to="/child/planner"
-              className="bento-card flex items-center gap-2.5 p-3 transition hover:border-indigo-300"
+              className="bento-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition hover:border-indigo-300 sm:p-3"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
-                <CalendarClock className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">Planner Harian</p>
-                <p className="truncate text-[10px] text-slate-500">Jadwal &amp; target</p>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+                  <CalendarClock className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Planner Harian</p>
+                  <p className="text-[11px] text-slate-500">Jadwal &amp; target hari ini</p>
+                </div>
               </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 sm:hidden" />
             </Link>
             <Link
               to="/child/history"
-              className="bento-card flex items-center gap-2.5 p-3 transition hover:border-emerald-300"
+              className="bento-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition hover:border-emerald-300 sm:p-3"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
-                <History className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">Riwayat Poin</p>
-                <p className="truncate text-[10px] text-slate-500">{summary?.balance ?? 0} poin</p>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                  <History className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Riwayat Poin</p>
+                  <p className="text-[11px] text-slate-500">{summary?.balance ?? 0} poin · riwayat harian</p>
+                </div>
               </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 sm:hidden" />
             </Link>
             <Link
               to="/child/agreements"
-              className="bento-card flex items-center gap-2.5 p-3 transition hover:border-purple-300"
+              className="bento-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition hover:border-purple-300 sm:p-3"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400">
-                <FileSignature className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">Kesepakatan</p>
-                <p className="truncate text-[10px] text-slate-500">
-                  {state.agreement.signedMemberIds.includes(me.id) ? 'Sudah tanda tangan' : 'Perlu paraf'}
-                </p>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400">
+                  <FileSignature className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Kesepakatan Keluarga</p>
+                  <p className="text-[11px] text-slate-500">
+                    {state.agreement.signedMemberIds.includes(me.id) ? 'Sudah tanda tangan' : 'Perlu paraf kamu'}
+                  </p>
+                </div>
               </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 sm:hidden" />
             </Link>
           </div>
         </section>
