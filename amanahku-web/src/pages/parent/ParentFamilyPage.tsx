@@ -11,7 +11,7 @@ import { MemberAvatar } from '@/components/ui/member-avatar';
 import { Progress } from '@/components/ui/progress';
 import { useAppData } from '@/lib/data/DataContext';
 import type { Member, Role } from '@/lib/data/types';
-import { resolveRankTiers, type RankTierConfig } from '@/lib/domain/rank';
+import { RANK_THEME_PRESETS, resolveRankTiers, type RankThemeKey, type RankTierConfig } from '@/lib/domain/rank';
 
 function resizeImageToDataUrl(file: File, maxSize = 256): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -99,7 +99,14 @@ export function ParentFamilyPage() {
   };
 
   const openTierModal = () => {
-    setDraftTiers(resolveRankTiers(state.rankTiers).map((t) => ({ id: t.id, name: t.name, minXp: t.minXp })));
+    setDraftTiers(
+      resolveRankTiers(state.rankTiers).map((t) => ({
+        id: t.id,
+        name: t.name,
+        minXp: t.minXp,
+        themeKey: t.themeKey,
+      })),
+    );
     setTierModalOpen(true);
   };
 
@@ -114,8 +121,9 @@ export function ParentFamilyPage() {
     updateRankTiers(
       draftTiers.map((t, idx) => ({
         ...t,
-        name: t.name.trim() || state.rankTiers[idx].name,
+        name: t.name.trim() || state.rankTiers[idx]?.name || t.id,
         minXp: idx === 0 ? 0 : Math.max(1, Number(t.minXp)),
+        themeKey: t.themeKey,
       })),
     );
     setTierModalOpen(false);
@@ -551,28 +559,30 @@ export function ParentFamilyPage() {
 
       {/* Modal Pengaturan 10 Tier Rank */}
       <Dialog open={tierModalOpen} onOpenChange={setTierModalOpen}>
-        <DialogContent className="max-w-xl">
-          <DialogTitle>Pengaturan 10 Tier Rank (Mobile Legends)</DialogTitle>
+        <DialogContent className="max-w-2xl">
+          <DialogTitle>Pengaturan 10 Tier Rank &amp; Warna Tema</DialogTitle>
           <DialogDescription>
-            Sesuaikan nama dan batas minimal XP untuk setiap tier (Warrior hingga Mythical Glory).
+            Sesuaikan nama, batas minimal XP, dan warna tema kartu anak untuk setiap tingkatan rank.
           </DialogDescription>
           <form onSubmit={submitTiers} className="mt-4 space-y-3">
-            <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+            <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
               {draftTiers.map((t, idx) => {
                 const preview = resolvedPreviewTiers.find((r) => r.id === t.id);
+                const activeTheme = (t.themeKey ?? preview?.themeKey ?? 'emerald') as RankThemeKey;
+                const preset = RANK_THEME_PRESETS[activeTheme];
                 return (
                   <div
                     key={t.id}
                     className="grid grid-cols-12 items-center gap-2 rounded-xl border border-slate-200/80 p-2.5 dark:border-slate-800"
                   >
-                    <div className="col-span-1 flex items-center justify-center">
+                    <div className="col-span-2 flex items-center gap-1.5 sm:col-span-1">
                       <img
                         src={`/icons/ranks/${t.id}.png`}
                         alt={t.name}
                         className="h-7 w-7 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                       />
                     </div>
-                    <div className="col-span-5">
+                    <div className="col-span-6 sm:col-span-4">
                       <Input
                         value={t.name}
                         onChange={(e) =>
@@ -581,7 +591,7 @@ export function ParentFamilyPage() {
                         required
                       />
                     </div>
-                    <div className="col-span-3">
+                    <div className="col-span-4 sm:col-span-2">
                       <Input
                         type="number"
                         min={idx === 0 ? 0 : 1}
@@ -595,8 +605,28 @@ export function ParentFamilyPage() {
                         required
                       />
                     </div>
-                    <div className="col-span-3 text-right text-[11px] font-medium text-slate-500">
-                      {preview ? `${preview.minXp}–${preview.maxXp ?? '∞'} XP` : ''}
+                    <div className="col-span-8 flex items-center gap-1.5 sm:col-span-3">
+                      <span className={`h-4 w-4 shrink-0 rounded-full ${preset.swatch}`} />
+                      <select
+                        value={activeTheme}
+                        onChange={(e) =>
+                          setDraftTiers((prev) =>
+                            prev.map((x, i) =>
+                              i === idx ? { ...x, themeKey: e.target.value as RankThemeKey } : x,
+                            ),
+                          )
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+                      >
+                        {(Object.keys(RANK_THEME_PRESETS) as RankThemeKey[]).map((key) => (
+                          <option key={key} value={key}>
+                            {RANK_THEME_PRESETS[key].label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-span-4 text-right text-[11px] font-medium text-slate-500 sm:col-span-2">
+                      {preview ? `${preview.minXp}–${preview.maxXp ?? '∞'}` : ''}
                     </div>
                   </div>
                 );

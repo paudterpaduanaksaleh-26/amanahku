@@ -91,8 +91,10 @@ export function ChildTodayPage() {
   return (
     <ChildShell title="Beranda Ananda">
       <div className="space-y-5">
-        {/* Hero Emerald Card */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-4 text-white shadow-lg shadow-emerald-900/15 md:p-5">
+        {/* Hero Card (Tema berubah otomatis sesuai tingkatan Rank) */}
+        <section
+          className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${rank?.tier.heroGradient ?? 'from-emerald-600 via-emerald-700 to-teal-800'} p-4 text-white shadow-lg shadow-slate-900/15 transition-all duration-500 md:p-5`}
+        >
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
           <div className="relative space-y-4">
             <div className="flex items-center justify-between gap-2 text-xs">
