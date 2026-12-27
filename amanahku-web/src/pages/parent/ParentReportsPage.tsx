@@ -14,7 +14,7 @@ import {
 import { ParentShell } from '@/components/layout/ParentShell';
 import { RankBadgePill } from '@/components/rank/RankBadge';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { CalendarMonth, type CalendarDateMarkers } from '@/components/ui/calendar-month';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAppData } from '@/lib/data/DataContext';
 import { formatMinutes, todayIsoDate } from '@/lib/utils';
@@ -57,6 +57,26 @@ export function ParentReportsPage() {
       : monthlyData;
 
   const activeChild = childSummaries.find((c) => c.member.id === detailChildId) ?? childSummaries[0];
+
+  const detailMarkersByDate = useMemo(() => {
+    if (!activeChild) return {};
+    const cid = activeChild.member.id;
+    const map: Record<string, CalendarDateMarkers> = {};
+    const mark = (date: string, key: keyof CalendarDateMarkers) => {
+      if (!date) return;
+      map[date] = { ...(map[date] ?? {}), [key]: true };
+    };
+    state.taskInstances
+      .filter((t) => t.memberId === cid && (t.status === 'approved' || t.status === 'pending'))
+      .forEach((t) => mark(t.date, 'hasTask'));
+    state.ledger.filter((l) => l.memberId === cid).forEach((l) => mark(l.createdAt, 'hasTask'));
+    state.prayerLogs
+      .filter((p) => p.memberId === cid && p.status !== 'belum')
+      .forEach((p) => mark(p.date, 'hasIbadah'));
+    state.quranLogs.filter((q) => q.memberId === cid).forEach((q) => mark(q.date, 'hasIbadah'));
+    state.violations.filter((v) => v.memberId === cid).forEach((v) => mark(v.date, 'hasViolation'));
+    return map;
+  }, [activeChild, state.taskInstances, state.ledger, state.prayerLogs, state.quranLogs, state.violations]);
 
   const dailyDetail = useMemo(() => {
     if (!activeChild) return null;
@@ -175,33 +195,17 @@ export function ParentReportsPage() {
                   ))}
                 </select>
               )}
-              <Input
-                type="date"
-                value={detailDate}
-                onChange={(e) => setDetailDate(e.target.value)}
-                className="h-9 w-40 text-xs"
-              />
+              <Badge variant="emerald">{detailDate}</Badge>
             </div>
           </div>
 
-          {availableDates.length > 1 && (
-            <div className="flex flex-wrap gap-1.5">
-              {availableDates.slice(0, 7).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDetailDate(d)}
-                  className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
-                    detailDate === d
-                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  {d === today ? `Hari Ini (${d})` : d}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="rounded-2xl border border-slate-200/80 p-3.5 dark:border-slate-800">
+            <CalendarMonth
+              selectedDate={detailDate}
+              onSelectDate={setDetailDate}
+              markersByDate={detailMarkersByDate}
+            />
+          </div>
 
           {dailyDetail && activeChild && (
             <div className="space-y-4">

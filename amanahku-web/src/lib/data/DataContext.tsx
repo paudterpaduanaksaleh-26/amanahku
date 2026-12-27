@@ -554,7 +554,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
                 source: 'task' as const,
                 refId: target.id,
                 note: `Task disetujui: ${target.taskTitle}`,
-                createdAt: todayIsoDate(),
+                createdAt: target.date || todayIsoDate(),
               },
               ...s.ledger,
             ]
@@ -684,7 +684,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
               source: 'task',
               refId: current.id,
               note: `Task disetujui: ${current.taskTitle}`,
-              createdAt: todayIsoDate(),
+              createdAt: current.date || todayIsoDate(),
             },
             ...nextLedger,
           ];
@@ -1469,7 +1469,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
                   amount: pts,
                   source: 'journal' as const,
                   note: `Reward jurnal harian (${target.date})`,
-                  createdAt: todayIsoDate(),
+                  createdAt: target.date || todayIsoDate(),
                 },
                 ...s.ledger,
               ]
