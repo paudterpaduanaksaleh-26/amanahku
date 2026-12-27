@@ -18,6 +18,24 @@ export interface Family {
   prayerCityId: string;
 }
 
+export interface AvatarConfig {
+  skin: string;
+  hairStyle: 'short' | 'side' | 'curly' | 'hijab' | 'long' | 'cap';
+  hairColor: string;
+  expression: 'happy' | 'grin' | 'cool' | 'calm' | 'star';
+  accessory: 'none' | 'peci' | 'glasses' | 'sunglasses' | 'crown' | 'headphone';
+  shirtColor: string;
+  bgColor: string;
+}
+
+export interface ParentMemo {
+  id: string;
+  memberId: string; // 'all' atau memberId anak
+  message: string;
+  authorName: string;
+  createdAt: string;
+}
+
 export interface Member {
   id: string;
   familyId: string;
@@ -29,6 +47,7 @@ export interface Member {
   birthYear?: number;
   avatarColor: string;
   avatarUrl?: string;
+  avatarConfig?: AvatarConfig;
   active: boolean;
 }
 
@@ -261,6 +280,7 @@ export interface AppState {
   screenQuotaMinutes: number;
   screenTimeRequests: ScreenTimeRequest[];
   screenSessions: ScreenSession[];
+  parentMemos: ParentMemo[];
   agreement: Agreement;
   weeklyTrend: WeeklyTrendPoint[];
 }

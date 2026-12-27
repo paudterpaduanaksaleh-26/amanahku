@@ -17,6 +17,7 @@ import { createInitialMockState } from './mockData';
 import type {
   AgendaStatus,
   AppState,
+  AvatarConfig,
   ChildSummary,
   Member,
   PlannerBlock,
@@ -53,6 +54,7 @@ function loadState(): AppState {
         rankTiers: parsed.rankTiers ?? fallback.rankTiers,
         screenQuotaMinutes: parsed.screenQuotaMinutes ?? 60,
         screenTimeRequests: parsed.screenTimeRequests ?? [],
+        parentMemos: parsed.parentMemos ?? fallback.parentMemos,
       };
     }
   } catch {
@@ -113,8 +115,17 @@ export interface DataContextValue {
   adjustPoints: (memberId: string, amount: number, note: string) => void;
   updateMember: (
     memberId: string,
-    updates: { name: string; email?: string; password?: string; pin?: string; avatarUrl?: string | null },
+    updates: {
+      name: string;
+      email?: string;
+      password?: string;
+      pin?: string;
+      avatarUrl?: string | null;
+      avatarConfig?: AvatarConfig;
+    },
   ) => void;
+  addParentMemo: (memberId: string, message: string) => void;
+  deleteParentMemo: (memoId: string) => void;
   updateFamilyName: (name: string) => void;
   addMember: (role: Role, name: string, secret: string) => void;
   deleteMember: (memberId: string) => void;
@@ -1193,6 +1204,37 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
       toast.success('Koreksi poin dicatat ke ledger.');
     },
 
+    addParentMemo: (memberId, message) => {
+      const clean = message.trim();
+      if (!clean) {
+        toast.error('Pesan tidak boleh kosong.');
+        return;
+      }
+      const author = currentUser?.name ?? 'Ortu';
+      setState((s) => ({
+        ...s,
+        parentMemos: [
+          {
+            id: `memo-${Date.now()}`,
+            memberId,
+            message: clean,
+            authorName: author,
+            createdAt: todayIsoDate(),
+          },
+          ...(s.parentMemos ?? []),
+        ],
+      }));
+      toast.success('Pesan / memo untuk anak terkirim!');
+    },
+
+    deleteParentMemo: (memoId) => {
+      setState((s) => ({
+        ...s,
+        parentMemos: (s.parentMemos ?? []).filter((m) => m.id !== memoId),
+      }));
+      toast.success('Memo dihapus.');
+    },
+
     updateFamilyName: (name) => {
       const clean = name.trim();
       if (!clean) {
@@ -1229,6 +1271,7 @@ export function DataProvider({ children: slot }: { children: ReactNode }) {
                     : m.password,
                 pin: m.role === 'child' && updates.pin && /^\d{6}$/.test(updates.pin) ? updates.pin : m.pin,
                 avatarUrl: updates.avatarUrl === null ? undefined : updates.avatarUrl !== undefined ? updates.avatarUrl : m.avatarUrl,
+                avatarConfig: updates.avatarConfig !== undefined ? updates.avatarConfig : m.avatarConfig,
               }
             : m,
         ),

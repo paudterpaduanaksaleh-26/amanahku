@@ -9,9 +9,13 @@ import {
   CheckSquare,
   Flame,
   Gift,
+  LayoutDashboard,
   ListChecks,
+  MessageSquareHeart,
   MoonStar,
   Plus,
+  Send,
+  Trash2,
   Users,
   XCircle,
 } from 'lucide-react';
@@ -52,10 +56,14 @@ export function ParentDashboard() {
     decideRewardProposal,
     reviewScreenSession,
     decideScreenTimeRequest,
+    addParentMemo,
+    deleteParentMemo,
   } = useAppData();
 
   const [selectedChildId, setSelectedChildId] = useState<string>(childSummaries[0]?.member.id ?? '');
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [memoTargetId, setMemoTargetId] = useState<string>('all');
+  const [memoText, setMemoText] = useState<string>('');
 
   const activeChild = childSummaries.find((c) => c.member.id === selectedChildId) ?? childSummaries[0];
 
@@ -525,6 +533,84 @@ export function ParentDashboard() {
               </ResponsiveContainer>
             </div>
           </div>
+        </section>
+
+        {/* Pesan / Memo Orangtua ke Anak */}
+        <section className="bento-card p-4 md:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                <MessageSquareHeart className="h-4 w-4 text-rose-500" />
+                Kirim Pesan / Memo untuk Anak
+              </h2>
+              <p className="text-xs text-slate-500">
+                Memo terbaru langsung tampil di beranda HP anak di atas tombol lapor tugas.
+              </p>
+            </div>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!memoText.trim()) return;
+              addParentMemo(memoTargetId, memoText);
+              setMemoText('');
+            }}
+            className="flex flex-col gap-2 sm:flex-row"
+          >
+            <select
+              value={memoTargetId}
+              onChange={(e) => setMemoTargetId(e.target.value)}
+              className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium dark:border-slate-700 dark:bg-slate-950"
+            >
+              <option value="all">Semua Anak</option>
+              {childSummaries.map((c) => (
+                <option key={c.member.id} value={c.member.id}>{c.member.name}</option>
+              ))}
+            </select>
+            <Input
+              placeholder="Tulis pesan semangat, pengingat sholat, atau pujian..."
+              value={memoText}
+              onChange={(e) => setMemoText(e.target.value)}
+              className="flex-1"
+              required
+            />
+            <Button type="submit" variant="emerald" className="shrink-0">
+              <Send className="h-3.5 w-3.5" />
+              Kirim Memo
+            </Button>
+          </form>
+
+          {(state.parentMemos ?? []).length > 0 && (
+            <div className="mt-3 space-y-2">
+              {(state.parentMemos ?? []).slice(0, 3).map((memo) => (
+                <div
+                  key={memo.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-900/50"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-800 dark:text-slate-100">
+                      &ldquo;{memo.message}&rdquo;
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Untuk:{' '}
+                      {memo.memberId === 'all'
+                        ? 'Semua Anak'
+                        : (state.members.find((m) => m.id === memo.memberId)?.name ?? 'Anak')}{' '}
+                      · {memo.authorName} · {memo.createdAt}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteParentMemo(memo.id)}
+                    title="Hapus memo"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </ParentShell>

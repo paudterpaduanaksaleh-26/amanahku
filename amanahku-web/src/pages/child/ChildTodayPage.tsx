@@ -8,6 +8,7 @@ import {
   FileSignature,
   History,
   Lock,
+  MessageSquareHeart,
   Play,
   Plus,
   RotateCcw,
@@ -78,6 +79,8 @@ export function ChildTodayPage() {
   const rank = summary?.rank;
 
   const heroGradient = rank?.tier.heroGradient ?? 'from-emerald-600 via-emerald-700 to-teal-900';
+  const myMemos = (state.parentMemos ?? []).filter((m) => m.memberId === 'all' || m.memberId === me.id);
+  const latestMemo = myMemos[0];
 
   // Circular progress ring math for the scalloped widget
   const radius = 44;
@@ -222,6 +225,26 @@ export function ChildTodayPage() {
               </span>
             </div>
           </Link>
+        </section>
+
+        {/* Card Pesan / Memo dari Orangtua (di atas Lapor Tugas) */}
+        <section className="rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-lg shadow-black/15">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+              <MessageSquareHeart className="h-3.5 w-3.5" />
+              Pesan dari Orangtua
+            </span>
+            {latestMemo && (
+              <span className="text-[11px] font-medium text-slate-500">
+                {latestMemo.authorName} · {latestMemo.createdAt}
+              </span>
+            )}
+          </div>
+          <p className="text-sm font-semibold leading-relaxed text-slate-800">
+            {latestMemo
+              ? `"${latestMemo.message}"`
+              : 'Semangat hari ini ya nak! Jaga sholat dan tebarkan kebaikan.'}
+          </p>
         </section>
 
         {/* Quick Input Pill Bar (Lapor Tugas / Kebaikan Manual) */}

@@ -1,13 +1,15 @@
-import { BookHeart, Camera, Download, Gift, Home, ListChecks, LogOut, MoonStar, Trash2 } from 'lucide-react';
+import { BookHeart, Camera, Download, Gift, Home, ListChecks, LogOut, MoonStar, Sparkles, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { AvatarStudio } from '@/components/avatar/AvatarStudio';
 import { NotificationPermissionBanner } from '@/components/layout/NotificationPermissionBanner';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { ScreenLockOverlay } from '@/components/screen/ScreenLockOverlay';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { MemberAvatar } from '@/components/ui/member-avatar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useAppData } from '@/lib/data/DataContext';
 import { cn } from '@/lib/utils';
@@ -186,46 +188,77 @@ export function ChildShell({
       <ScreenLockOverlay />
 
       <Dialog open={photoDialogOpen} onOpenChange={setPhotoDialogOpen}>
-        <DialogContent>
-          <DialogTitle>Ganti Foto Profil Kamu</DialogTitle>
+        <DialogContent className="max-w-md">
+          <DialogTitle>Foto Profil &amp; Buat Avatar</DialogTitle>
           <DialogDescription>
-            Pilih foto keren dari HP kamu agar tampil di beranda dan dashboard keluarga.
+            Buat avatar keren sesuai gayamu atau pilih foto dari galeri HP!
           </DialogDescription>
-          <div className="mt-4 flex flex-col items-center gap-4">
-            <MemberAvatar
-              name={currentUser?.name ?? 'Anak'}
-              avatarColor={currentUser?.avatarColor ?? 'bg-emerald-600'}
-              avatarUrl={draftAvatar ?? undefined}
-              sizeClass="h-24 w-24 text-2xl"
-            />
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                <Camera className="h-4 w-4 text-emerald-600" />
-                Pilih Foto dari Galeri
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleFileChange(e)} />
-              </label>
-              {draftAvatar && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="text-rose-600 hover:text-rose-700"
-                  onClick={() => setDraftAvatar(null)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Hapus Foto
-                </Button>
-              )}
-            </div>
-            <div className="flex w-full justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-              <Button type="button" variant="outline" onClick={() => setPhotoDialogOpen(false)}>
-                Batal
-              </Button>
-              <Button type="button" variant="emerald" onClick={saveAvatar}>
-                Simpan Foto
-              </Button>
-            </div>
-          </div>
+          <Tabs defaultValue="avatar" className="mt-2 w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="avatar">
+                <Sparkles className="h-3.5 w-3.5" />
+                Buat Avatar
+              </TabsTrigger>
+              <TabsTrigger value="photo">
+                <Camera className="h-3.5 w-3.5" />
+                Upload Foto
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="avatar" className="pt-3">
+              <AvatarStudio
+                initialConfig={currentUser?.avatarConfig}
+                onCancel={() => setPhotoDialogOpen(false)}
+                onSave={(pngDataUrl, avatarConfig) => {
+                  if (!currentUser) return;
+                  updateMember(currentUser.id, {
+                    name: currentUser.name,
+                    avatarUrl: pngDataUrl,
+                    avatarConfig,
+                  });
+                  setPhotoDialogOpen(false);
+                }}
+              />
+            </TabsContent>
+
+            <TabsContent value="photo" className="pt-3">
+              <div className="flex flex-col items-center gap-4">
+                <MemberAvatar
+                  name={currentUser?.name ?? 'Anak'}
+                  avatarColor={currentUser?.avatarColor ?? 'bg-emerald-600'}
+                  avatarUrl={draftAvatar ?? undefined}
+                  sizeClass="h-24 w-24 text-2xl"
+                />
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <Camera className="h-4 w-4 text-emerald-600" />
+                    Pilih Foto dari Galeri
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleFileChange(e)} />
+                  </label>
+                  {draftAvatar && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="text-rose-600 hover:text-rose-700"
+                      onClick={() => setDraftAvatar(null)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Hapus Foto
+                    </Button>
+                  )}
+                </div>
+                <div className="flex w-full justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <Button type="button" variant="outline" onClick={() => setPhotoDialogOpen(false)}>
+                    Batal
+                  </Button>
+                  <Button type="button" variant="emerald" onClick={saveAvatar}>
+                    Simpan Foto
+                  </Button>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
 
