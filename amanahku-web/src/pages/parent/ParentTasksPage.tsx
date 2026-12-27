@@ -1,5 +1,5 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Calendar, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { ParentShell } from '@/components/layout/ParentShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,8 +13,28 @@ import { todayIsoDate } from '@/lib/utils';
 export function ParentTasksPage() {
   const { state, children, createTask, updateTask, deleteTask, updateTaskInstance, deleteTaskInstance } = useAppData();
   const today = todayIsoDate();
+  const [historyDateFilter, setHistoryDateFilter] = useState<string>('all');
   const todayInstances = state.taskInstances.filter((ti) => ti.date === today);
   const historyInstances = state.taskInstances.filter((ti) => ti.date < today);
+
+  const historyDates = useMemo(
+    () => Array.from(new Set(historyInstances.map((ti) => ti.date))).sort((a, b) => b.localeCompare(a)),
+    [historyInstances],
+  );
+
+  const historyGrouped = useMemo(() => {
+    const filtered =
+      historyDateFilter === 'all'
+        ? historyInstances
+        : historyInstances.filter((ti) => ti.date === historyDateFilter);
+    const map = new Map<string, TaskInstance[]>();
+    for (const ti of filtered) {
+      const list = map.get(ti.date) ?? [];
+      list.push(ti);
+      map.set(ti.date, list);
+    }
+    return Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+  }, [historyInstances, historyDateFilter]);
   const [title, setTitle] = useState('');
   const [points, setPoints] = useState(10);
   const [requiresApproval, setRequiresApproval] = useState(true);
@@ -196,33 +216,63 @@ export function ParentTasksPage() {
               )}
             </TabsContent>
 
-            <TabsContent value="history" className="space-y-2.5">
+            <TabsContent value="history" className="space-y-3">
               {historyInstances.length === 0 ? (
                 <p className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-500 dark:bg-slate-800/40">
                   Belum ada riwayat task dari hari-hari sebelumnya.
                 </p>
               ) : (
-                historyInstances.map((ti) => (
-                  <div key={ti.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 p-3.5 dark:border-slate-800">
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white">{ti.taskTitle}</p>
-                      <p className="text-xs text-slate-500">
-                        {ti.memberName} · {ti.date} · +{ti.points} poin
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Badge variant={ti.status === 'approved' ? 'emerald' : ti.status === 'pending' ? 'amber' : ti.status === 'rejected' ? 'rose' : 'slate'}>
-                        {ti.status}
-                      </Badge>
-                      <Button variant="ghost" size="icon" onClick={() => openEditInst(ti)} title="Edit status/poin">
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="text-rose-600" onClick={() => deleteTaskInstance(ti.id)} title="Hapus catatan">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/40">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      <Calendar className="h-3.5 w-3.5 text-emerald-600" />
+                      Pilih Tanggal Riwayat
+                    </span>
+                    <select
+                      value={historyDateFilter}
+                      onChange={(e) => setHistoryDateFilter(e.target.value)}
+                      className="min-h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+                    >
+                      <option value="all">Semua Tanggal ({historyDates.length} hari)</option>
+                      {historyDates.map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
                   </div>
-                ))
+
+                  {historyGrouped.map(([date, list]) => {
+                    const doneCount = list.filter((ti) => ti.status === 'approved').length;
+                    return (
+                      <div key={date} className="space-y-2 rounded-2xl border border-slate-200/80 p-3.5 dark:border-slate-800">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{date}</p>
+                          <Badge variant="emerald">{doneCount}/{list.length} selesai</Badge>
+                        </div>
+                        {list.map((ti) => (
+                          <div key={ti.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/60 p-3 dark:border-slate-800">
+                            <div>
+                              <p className="font-semibold text-slate-900 dark:text-white">{ti.taskTitle}</p>
+                              <p className="text-xs text-slate-500">
+                                {ti.memberName} · +{ti.points} poin
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <Badge variant={ti.status === 'approved' ? 'emerald' : ti.status === 'pending' ? 'amber' : ti.status === 'rejected' ? 'rose' : 'slate'}>
+                                {ti.status}
+                              </Badge>
+                              <Button variant="ghost" size="icon" onClick={() => openEditInst(ti)} title="Edit status/poin">
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="icon" className="text-rose-600" onClick={() => deleteTaskInstance(ti.id)} title="Hapus catatan">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </>
               )}
             </TabsContent>
           </Tabs>

@@ -26,7 +26,7 @@ import { MemberAvatar } from '@/components/ui/member-avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAppData } from '@/lib/data/DataContext';
 import type { PrayerName } from '@/lib/data/types';
-import { cn, formatMinutes } from '@/lib/utils';
+import { cn, formatMinutes, todayIsoDate } from '@/lib/utils';
 
 const PRAYER_ORDER: PrayerName[] = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
 
@@ -66,10 +66,11 @@ export function ParentDashboard() {
   const reviewSessions = state.screenSessions.filter((s) => s.needsReview);
   const pendingScreenRequests = (state.screenTimeRequests ?? []).filter((r) => r.status === 'pending');
 
+  const today = todayIsoDate();
   const activeChildHabits = activeChild
     ? state.habits.filter((h) => h.memberId === activeChild.member.id)
     : [];
-  const activeChildHabitsDone = activeChildHabits.filter((h) => h.completedDates.length > 0).length;
+  const activeChildHabitsDone = activeChildHabits.filter((h) => h.completedDates.includes(today)).length;
 
   return (
     <ParentShell
