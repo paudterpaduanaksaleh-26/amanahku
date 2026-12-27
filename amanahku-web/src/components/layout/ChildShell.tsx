@@ -40,13 +40,23 @@ function resizeAvatarToDataUrl(file: File, maxSize = 256): Promise<string> {
   });
 }
 
-export function ChildShell({ title, children }: { title: string; children: ReactNode }) {
+export function ChildShell({
+  title,
+  heroGradient,
+  children,
+}: {
+  title: string;
+  heroGradient?: string;
+  children: ReactNode;
+}) {
   const { currentUser, logout, state, updateMember } = useAppData();
   const navigate = useNavigate();
   const { isInstalled, triggerInstall } = usePwaInstall();
 
   const [photoDialogOpen, setPhotoDialogOpen] = useState(false);
   const [draftAvatar, setDraftAvatar] = useState<string | null | undefined>(currentUser?.avatarUrl);
+
+  const isImmersive = Boolean(heroGradient);
 
   const openPhotoDialog = () => {
     setDraftAvatar(currentUser?.avatarUrl);
@@ -83,8 +93,22 @@ export function ChildShell({ title, children }: { title: string; children: React
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
+    <div
+      className={cn(
+        'min-h-screen overflow-x-hidden',
+        isImmersive
+          ? `bg-gradient-to-b ${heroGradient} text-white`
+          : 'bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100',
+      )}
+    >
+      <header
+        className={cn(
+          'sticky top-0 z-20 transition-colors',
+          isImmersive
+            ? 'bg-black/10 backdrop-blur-md'
+            : 'border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90',
+        )}
+      >
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -97,17 +121,23 @@ export function ChildShell({ title, children }: { title: string; children: React
                 name={currentUser?.name ?? 'Anak'}
                 avatarColor={currentUser?.avatarColor ?? 'bg-emerald-600'}
                 avatarUrl={currentUser?.avatarUrl}
-                sizeClass="h-10 w-10 text-sm"
+                sizeClass="h-10 w-10 text-sm ring-2 ring-white/40"
               />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white ring-2 ring-white dark:ring-slate-900">
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-slate-950 ring-2 ring-white dark:ring-slate-900">
                 <Camera className="h-2.5 w-2.5" />
               </span>
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{title}</p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <p className={cn('truncate text-sm font-bold', isImmersive ? 'text-white' : 'text-slate-900 dark:text-white')}>
+                {title}
+              </p>
+              <p className={cn('truncate text-[11px]', isImmersive ? 'text-white/80' : 'text-slate-500 dark:text-slate-400')}>
                 {state.family.name} ·{' '}
-                <button type="button" onClick={openPhotoDialog} className="font-semibold text-emerald-600 hover:underline">
+                <button
+                  type="button"
+                  onClick={openPhotoDialog}
+                  className={cn('font-semibold hover:underline', isImmersive ? 'text-amber-200' : 'text-emerald-600')}
+                >
                   Ganti Foto
                 </button>
               </p>
@@ -119,7 +149,12 @@ export function ChildShell({ title, children }: { title: string; children: React
                 type="button"
                 onClick={() => void triggerInstall()}
                 aria-label="Install Aplikasi"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                className={cn(
+                  'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition',
+                  isImmersive
+                    ? 'bg-white/20 text-white backdrop-blur-md hover:bg-white/30'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700',
+                )}
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Install</span>
@@ -130,7 +165,12 @@ export function ChildShell({ title, children }: { title: string; children: React
               type="button"
               onClick={handleLogout}
               aria-label="Keluar"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className={cn(
+                'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
+                isImmersive
+                  ? 'bg-white/20 text-white backdrop-blur-md hover:bg-white/30'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200',
+              )}
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Keluar</span>
@@ -189,15 +229,18 @@ export function ChildShell({ title, children }: { title: string; children: React
         </DialogContent>
       </Dialog>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="mx-auto grid max-w-3xl grid-cols-5 items-end gap-1 px-1.5 pb-1.5 pt-1">
+      {/* Floating Organic Pill Bottom Navigation */}
+      <nav className="pointer-events-none fixed inset-x-0 bottom-3 z-30 flex justify-center px-3">
+        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-[#FFF9ED]/95 p-1.5 text-slate-700 shadow-2xl shadow-black/25 ring-1 ring-black/10 backdrop-blur-md dark:bg-slate-900/95 dark:text-slate-200 dark:ring-white/10">
           <NavLink
             to="/child"
             end
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium',
-                isActive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400',
+                'flex h-11 w-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold transition-all',
+                isActive
+                  ? 'bg-indigo-950 text-white shadow-md scale-105'
+                  : 'text-slate-600 hover:bg-amber-100/70 dark:text-slate-300 dark:hover:bg-slate-800',
               )
             }
           >
@@ -208,50 +251,38 @@ export function ChildShell({ title, children }: { title: string; children: React
             to="/child/habits"
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium',
-                isActive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400',
+                'flex h-11 w-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold transition-all',
+                isActive
+                  ? 'bg-indigo-950 text-white shadow-md scale-105'
+                  : 'text-slate-600 hover:bg-amber-100/70 dark:text-slate-300 dark:hover:bg-slate-800',
               )
             }
           >
             <ListChecks className="h-4 w-4" />
             <span>Habit</span>
           </NavLink>
-
-          {/* Tombol Tengah Mengambang */}
           <NavLink
             to="/child/ibadah"
-            className="flex flex-col items-center justify-center pb-0.5"
+            className={({ isActive }) =>
+              cn(
+                'flex h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold transition-all',
+                isActive
+                  ? 'bg-indigo-950 text-white shadow-lg scale-105'
+                  : 'bg-emerald-600 text-white shadow-md hover:bg-emerald-700',
+              )
+            }
           >
-            {({ isActive }) => (
-              <>
-                <span
-                  className={cn(
-                    '-mt-5 flex h-12 w-12 items-center justify-center rounded-full shadow-lg ring-4 ring-white transition-transform dark:ring-slate-900',
-                    isActive
-                      ? 'bg-emerald-700 text-white scale-105'
-                      : 'bg-emerald-600 text-white hover:bg-emerald-700',
-                  )}
-                >
-                  <MoonStar className="h-5 w-5" />
-                </span>
-                <span
-                  className={cn(
-                    'mt-0.5 text-[10px] font-semibold',
-                    isActive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400',
-                  )}
-                >
-                  Ibadah
-                </span>
-              </>
-            )}
+            <MoonStar className="h-4 w-4" />
+            <span>Ibadah</span>
           </NavLink>
-
           <NavLink
             to="/child/journal"
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium',
-                isActive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400',
+                'flex h-11 w-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold transition-all',
+                isActive
+                  ? 'bg-indigo-950 text-white shadow-md scale-105'
+                  : 'text-slate-600 hover:bg-amber-100/70 dark:text-slate-300 dark:hover:bg-slate-800',
               )
             }
           >
@@ -262,8 +293,10 @@ export function ChildShell({ title, children }: { title: string; children: React
             to="/child/rewards"
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium',
-                isActive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400',
+                'flex h-11 w-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold transition-all',
+                isActive
+                  ? 'bg-indigo-950 text-white shadow-md scale-105'
+                  : 'text-slate-600 hover:bg-amber-100/70 dark:text-slate-300 dark:hover:bg-slate-800',
               )
             }
           >

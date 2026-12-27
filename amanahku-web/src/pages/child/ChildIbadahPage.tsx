@@ -55,14 +55,16 @@ export function ChildIbadahPage() {
     addQuranLog(me.id, ngajiMode, ngajiRef.trim(), Number(startPos) || 1, Number(endPos) || 1);
   };
 
+  const heroGradient = summary?.rank.tier.heroGradient ?? 'from-emerald-600 via-emerald-700 to-teal-900';
+
   return (
-    <ChildShell title="Ibadah Harian">
+    <ChildShell title="Ibadah Harian" heroGradient={heroGradient}>
       <div className="space-y-4">
-        <div className="bento-card flex items-center justify-between p-4">
+        <div className="flex items-center justify-between rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-xl shadow-black/15">
           <div className="flex items-center gap-2.5">
             <MoonStar className="h-5 w-5 text-amber-500" />
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">Sholat 5 Waktu</p>
+              <p className="text-sm font-bold text-slate-900">Sholat 5 Waktu</p>
               <p className="text-xs text-slate-500">{state.family.city}</p>
             </div>
           </div>
@@ -72,15 +74,15 @@ export function ChildIbadahPage() {
           </Badge>
         </div>
 
-        <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-amber-400 to-orange-400 p-4 text-slate-950 shadow-lg shadow-black/15">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="h-5 w-5 text-emerald-600" />
+            <BookOpen className="h-5 w-5 text-slate-900" />
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">Al-Qur&apos;an Utsmani &amp; Terjemahan</p>
-              <p className="text-xs text-slate-500">114 surah lengkap + lafadz Latin</p>
+              <p className="text-sm font-bold text-slate-950">Al-Qur&apos;an Utsmani &amp; Terjemahan</p>
+              <p className="text-xs text-slate-900/80">114 surah lengkap + lafadz Latin</p>
             </div>
           </div>
-          <Button asChild variant="emerald" size="sm">
+          <Button asChild size="sm" className="rounded-full bg-indigo-950 text-white hover:bg-indigo-900">
             <Link to="/child/quran">Baca Al-Qur&apos;an</Link>
           </Button>
         </div>
@@ -94,10 +96,10 @@ export function ChildIbadahPage() {
             const st = summary?.prayerStatuses[p.key] ?? 'belum';
             const jamaah = log?.congregation ?? false;
             return (
-              <div key={p.key} className="bento-card space-y-2.5 p-4">
+              <div key={p.key} className="space-y-2.5 rounded-3xl bg-[#FFF9ED] p-4 text-slate-900 shadow-lg shadow-black/10">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {p.label} <span className="text-sky-600">{state.prayerTimes[p.key]}</span>
+                  <p className="font-semibold text-slate-900">
+                    {p.label} <span className="text-sky-700">{state.prayerTimes[p.key]}</span>
                   </p>
                   <div className="flex items-center gap-1.5">
                     {st !== 'berhalangan' && (

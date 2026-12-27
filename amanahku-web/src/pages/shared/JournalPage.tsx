@@ -9,8 +9,13 @@ import { useAppData } from '@/lib/data/DataContext';
 import { todayIsoDate } from '@/lib/utils';
 
 export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
-  const { state, currentUser, children, submitJournal, reviewJournal } = useAppData();
+  const { state, currentUser, children, childSummaries, submitJournal, reviewJournal } = useAppData();
   const me = currentUser ?? children[0];
+  const isChild = mode === 'child';
+  const childHeroGradient = isChild
+    ? (childSummaries.find((c) => c.member.id === me?.id)?.rank.tier.heroGradient ??
+      'from-emerald-600 via-emerald-700 to-teal-900')
+    : undefined;
 
   const [filterChildId, setFilterChildId] = useState<string>('all');
   const [activities, setActivities] = useState('');
@@ -37,10 +42,10 @@ export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
   const content = (
     <div className="space-y-5">
       {mode === 'child' && (
-        <form onSubmit={handleSubmit} className="bento-card space-y-4 p-5">
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl bg-[#FFF9ED] p-5 text-slate-900 shadow-xl shadow-black/15">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-              <BookHeart className="h-4 w-4 text-sky-600" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+              <BookHeart className="h-4 w-4 text-rose-600" />
               Cerita Jurnal Hari Ini ({todayIsoDate()})
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
@@ -49,11 +54,11 @@ export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Aktivitas Hari Ini</label>
+            <label className="text-xs font-medium text-slate-700">Aktivitas Hari Ini</label>
             <textarea
               rows={2}
               placeholder="Apa saja kegiatanmu dari pagi sampai sore?"
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-2xl border border-amber-200/80 bg-white p-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-950/30"
               value={activities}
               onChange={(e) => setActivities(e.target.value)}
               required
@@ -61,11 +66,11 @@ export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Apa yang Didapat di Sekolah Hari Ini?</label>
+            <label className="text-xs font-medium text-slate-700">Apa yang Didapat di Sekolah Hari Ini?</label>
             <textarea
               rows={2}
               placeholder="Pelajaran baru, nilai bagus, atau pengalaman seru di kelas..."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-2xl border border-amber-200/80 bg-white p-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-950/30"
               value={schoolLearnings}
               onChange={(e) => setSchoolLearnings(e.target.value)}
               required
@@ -73,17 +78,17 @@ export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Kendala di Sekolah (jika ada)</label>
+            <label className="text-xs font-medium text-slate-700">Kendala di Sekolah (jika ada)</label>
             <textarea
               rows={2}
               placeholder="Materi yang masih sulit atau hal yang ingin dibantu Ayah/Bunda..."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-2xl border border-amber-200/80 bg-white p-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-950/30"
               value={schoolChallenges}
               onChange={(e) => setSchoolChallenges(e.target.value)}
             />
           </div>
 
-          <Button type="submit" variant="emerald" className="w-full" size="lg">
+          <Button type="submit" className="w-full rounded-2xl bg-indigo-950 text-white hover:bg-indigo-900" size="lg">
             <Send className="h-4 w-4" />
             Kirim Jurnal ke Orangtua
           </Button>
@@ -110,12 +115,19 @@ export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
 
       <div className="space-y-3">
         {visibleJournals.length === 0 ? (
-          <div className="bento-card p-8 text-center text-sm text-slate-500">
+          <div className={isChild ? 'rounded-3xl bg-[#FFF9ED] p-8 text-center text-sm text-slate-500' : 'bento-card p-8 text-center text-sm text-slate-500'}>
             Belum ada jurnal harian yang dikirim.
           </div>
         ) : (
           visibleJournals.map((j) => (
-            <div key={j.id} className="bento-card space-y-3 p-5">
+            <div
+              key={j.id}
+              className={
+                isChild
+                  ? 'space-y-3 rounded-3xl bg-[#FFF9ED] p-5 text-slate-900 shadow-lg shadow-black/10'
+                  : 'bento-card space-y-3 p-5'
+              }
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">{j.memberName}</h3>
@@ -210,5 +222,9 @@ export function JournalPage({ mode }: { mode: 'parent' | 'child' }) {
     );
   }
 
-  return <ChildShell title="Jurnal Harian">{content}</ChildShell>;
+  return (
+    <ChildShell title="Jurnal Harian" heroGradient={childHeroGradient}>
+      {content}
+    </ChildShell>
+  );
 }
